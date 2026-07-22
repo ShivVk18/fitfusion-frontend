@@ -1,60 +1,83 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import React from 'react';
+import { motion } from 'framer-motion';
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
-const Card = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-lg border border-foreground bg-card text-card-foreground shadow-sm",
-      className
-    )}
-    {...props}
-  />
-))
-Card.displayName = "Card"
+export const Card = ({ children, className, hover = true, ...props }) => {
+  return (
+    <motion.div
+      whileHover={hover ? { y: -2, transition: { duration: 0.18, ease: 'easeOut' } } : undefined}
+      className={twMerge(
+        clsx(
+          'rounded-2xl p-6 bg-white dark:bg-[#171717] border border-[#E8E6E2] dark:border-[#262626] shadow-xs dark:shadow-none transition-all duration-200',
+          className
+        )
+      )}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
-const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
-    {...props}
-  />
-))
-CardHeader.displayName = "CardHeader"
+export const CardHeader = ({ children, className, ...props }) => (
+  <div className={twMerge(clsx('mb-4 flex flex-col space-y-1', className))} {...props}>
+    {children}
+  </div>
+);
 
-const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn(
-      "text-2xl font-semibold leading-none tracking-tight",
-      className
-    )}
-    {...props}
-  />
-))
-CardTitle.displayName = "CardTitle"
+export const CardTitle = ({ children, className, ...props }) => {
+  return (
+    <h3
+      className={twMerge(
+        clsx(
+          'text-lg font-bold tracking-tight font-heading text-[#171717] dark:text-white',
+          className
+        )
+      )}
+      {...props}
+    >
+      {children}
+    </h3>
+  );
+};
 
-const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
-  <p
-    ref={ref}
-    className={cn("text-sm text-secondary-text", className)}
-    {...props}
-  />
-))
-CardDescription.displayName = "CardDescription"
+export const CardDescription = ({ children, className, ...props }) => {
+  return (
+    <p
+      className={twMerge(
+        clsx(
+          'text-xs font-body text-[#6B6B6B] dark:text-[#A3A3A3]',
+          className
+        )
+      )}
+      {...props}
+    >
+      {children}
+    </p>
+  );
+};
 
-const CardContent = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
-))
-CardContent.displayName = "CardContent"
+export const CardContent = ({ children, className, ...props }) => (
+  <div className={twMerge(clsx('', className))} {...props}>
+    {children}
+  </div>
+);
 
-const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex items-center p-6 pt-0", className)}
-    {...props}
-  />
-))
-CardFooter.displayName = "CardFooter"
+export const CardFooter = ({ children, className, ...props }) => {
+  return (
+    <div
+      className={twMerge(
+        clsx(
+          'mt-4 pt-4 flex items-center justify-between border-t border-[#E8E6E2] dark:border-[#262626]',
+          className
+        )
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+};
 
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+export default Card;
