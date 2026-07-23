@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router';
 import { Badge } from '../../ui/Badge';
-import { Button } from '../../ui/Button';
+import { Button } from '../../ui/button';
 import {
   Brain, Sparkles, Dumbbell, Utensils, TrendingUp,
   ShieldCheck, MessageSquare, Zap, BarChart3, ArrowRight,

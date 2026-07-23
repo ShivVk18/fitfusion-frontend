@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { Button } from '../../ui/Button';
+import { Button } from '../../ui/button';
 import { ThemeToggle } from '../../ui/ThemeToggle';
 
 export const LandingHeader = ({ isScrolled }) => {

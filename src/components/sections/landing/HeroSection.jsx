@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
-import { Button } from '../../ui/Button';
+import { Button } from '../../ui/button';
 import { Badge } from '../../ui/Badge';
 import { Sparkles, ArrowRight } from 'lucide-react';
 

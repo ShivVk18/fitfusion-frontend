@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router';
-import { Button } from '../../ui/Button';
+import { Button } from '../../ui/button';
 import { Badge } from '../../ui/Badge';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { CheckCircle2, Star } from 'lucide-react';
