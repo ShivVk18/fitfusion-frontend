@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import api from '../lib/axios';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
+import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/Badge';
 import { Sparkles, Dumbbell, Trash2, Calendar, Clock, RotateCw, AlertTriangle, UserCheck } from 'lucide-react';
 

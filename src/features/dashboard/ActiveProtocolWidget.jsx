@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
 
 export const ActiveProtocolWidget = ({ currentWorkoutPlan }) => {
   return (

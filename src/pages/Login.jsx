@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { Button } from '../components/ui/Button';
+import { Button } from '../components/ui/button';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { AlertCircle, Lock, Mail, User as UserIcon, ArrowLeft } from 'lucide-react';
 import useDocumentTitle from '../hooks/useDocumentTitle';

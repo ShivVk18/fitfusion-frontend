@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { Button } from '../../components/ui/Button';
+import { Button } from '../../components/ui/button';
 import { Sparkles, Dumbbell } from 'lucide-react';
 
 export const DashboardHeader = () => {

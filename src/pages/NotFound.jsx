@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
-import { Button } from '../components/ui/Button';
+import { Button } from '../components/ui/button';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { Compass, ArrowLeft, Home, LayoutDashboard } from 'lucide-react';
 import useDocumentTitle from '../hooks/useDocumentTitle';
