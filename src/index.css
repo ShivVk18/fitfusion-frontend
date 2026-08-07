@@ -49,6 +49,11 @@
   html {
     background-color: #F7F6F3;
     color: #171717;
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: 100px;
   }
 
   html.dark {

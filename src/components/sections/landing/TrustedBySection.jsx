@@ -33,9 +33,7 @@ export const TrustedBySection = () => {
   return (
     <section className="py-10 border-y border-[#E8E6E2] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#171717] transition-colors duration-200">
       <div className="max-w-7xl mx-auto space-y-4">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-[#6B6B6B] dark:text-[#A3A3A3] text-center font-body">
-          Powered by Next-Gen Athletic Engineering & Magic UI Components
-        </p>
+        
         <Marquee items={marqueeItems} speed={30} />
       </div>
     </section>

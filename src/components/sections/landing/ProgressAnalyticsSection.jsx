@@ -48,7 +48,7 @@ export const ProgressAnalyticsSection = () => {
   const subColor = isDark ? '#A3A3A3' : '#6B6B6B';
 
   return (
-    <section id="analytics-section" style={{ backgroundColor: bg }} className="py-24 transition-colors duration-200">
+    <section id="dashboard" style={{ backgroundColor: bg }} className="py-24 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-6 space-y-12">
 
         {/* Header */}

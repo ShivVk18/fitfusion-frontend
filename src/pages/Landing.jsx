@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import LandingHeader from '../components/sections/landing/LandingHeader';
 import HeroSection from '../components/sections/landing/HeroSection';
 import TrustedBySection from '../components/sections/landing/TrustedBySection';
+import WhyChooseUsSection from '../components/sections/landing/WhyChooseUsSection';
 import AiBentoSection from '../components/sections/landing/AiBentoSection';
 import AiShowcaseSection from '../components/sections/landing/AiShowcaseSection';
 import ProgressAnalyticsSection from '../components/sections/landing/ProgressAnalyticsSection';
+import PricingSection from '../components/sections/landing/PricingSection';
 import FaqSection from '../components/sections/landing/FaqSection';
 import LandingFooter from '../components/sections/landing/LandingFooter';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -26,9 +28,11 @@ export const Landing = () => {
       <LandingHeader isScrolled={isScrolled} />
       <HeroSection />
       <TrustedBySection />
+      <WhyChooseUsSection />
       <AiBentoSection />
       <AiShowcaseSection />
       <ProgressAnalyticsSection />
+      <PricingSection />
       <FaqSection />
       <LandingFooter />
     </div>
