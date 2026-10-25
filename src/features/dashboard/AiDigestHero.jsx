@@ -7,7 +7,7 @@ export const AiDigestHero = ({ recommendation, currentStreak = 0, recoveryScore 
       <div className="relative z-10 space-y-4 max-w-3xl">
         <div className="flex items-center space-x-2 text-[#A3927D]">
           <Sparkles size={18} />
-          <span className="text-xs font-bold uppercase tracking-widest font-heading text-[#A3927D]">AI Personal Trainer Digest</span>
+          <span className="text-xs font-bold uppercase tracking-widest font-heading text-[#A3927D]">Daily Coach Digest</span>
         </div>
         <p className="text-lg md:text-xl font-medium leading-relaxed font-body">
           &ldquo;{recommendation || 'Maintain your routine consistency and track nutrition targets daily.'}&rdquo;

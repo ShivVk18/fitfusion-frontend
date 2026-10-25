@@ -53,7 +53,7 @@ export const AppLayout = () => {
         </div>
 
         <span className="text-[11px] font-bold text-[#7B6A58] bg-[#7B6A58]/10 px-2.5 py-1 rounded-full flex items-center gap-1 font-body">
-          <Sparkles size={12} /> Autonomous AI
+          <Sparkles size={12} /> Intelligent Coach
         </span>
       </header>
 

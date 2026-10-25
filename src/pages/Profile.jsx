@@ -140,7 +140,7 @@ export const Profile = () => {
         <Card>
           <CardHeader>
             <CardTitle>Physical Metrics & Biometrics</CardTitle>
-            <CardDescription>Used by AI algorithms for caloric calculations and workload intensity</CardDescription>
+            <CardDescription>Used to personalize your daily calories, workout intensity, and recovery guidance</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>

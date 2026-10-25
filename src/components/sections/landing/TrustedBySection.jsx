@@ -6,11 +6,11 @@ export const TrustedBySection = () => {
   const marqueeItems = [
     <div className="flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-[#F7F6F3] dark:bg-[#262626] border border-[#E8E6E2] dark:border-[#333333] text-xs font-bold text-[#171717] dark:text-white font-heading">
       <Sparkles size={14} className="text-[#7B6A58]" />
-      <span>Supercharged AI Coach Engine</span>
+      <span>Intelligent Fitness Coach</span>
     </div>,
     <div className="flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-[#F7F6F3] dark:bg-[#262626] border border-[#E8E6E2] dark:border-[#333333] text-xs font-bold text-[#171717] dark:text-white font-heading">
       <Zap size={14} className="text-[#7B6A58]" />
-      <span>Autonomous Macro Architecture</span>
+      <span>Custom Nutrition Architecture</span>
     </div>,
     <div className="flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-[#F7F6F3] dark:bg-[#262626] border border-[#E8E6E2] dark:border-[#333333] text-xs font-bold text-[#171717] dark:text-white font-heading">
       <Flame size={14} className="text-[#7B6A58]" />

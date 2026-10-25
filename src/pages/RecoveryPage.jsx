@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../lib/axios';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/Badge';
@@ -64,7 +65,7 @@ export const RecoveryPage = () => {
         showToast('Daily recovery metrics logged!', 'success');
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to log recovery metrics.', 'error');
+      showToast(getFriendlyErrorMessage(err, 'We couldn\'t log your recovery metrics. Please try again.'), 'error');
     } finally {
       setSubmitting(false);
     }

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import api from '../lib/axios';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/Badge';
@@ -77,7 +78,7 @@ export const DietPage = () => {
   const handleGenerateAI = async (e) => {
     if (e) e.preventDefault();
     if (!user?.isProfileSetup) {
-      showToast('Please set up your profile biometrics before generating AI diet plans.', 'warning');
+      showToast('Please set up your profile biometrics before generating your nutrition plan.', 'warning');
       return;
     }
 
@@ -103,11 +104,11 @@ export const DietPage = () => {
         if (savedRes.data.success) {
           setDiet(savedRes.data.data);
           setIsAiModalOpen(false);
-          showToast('AI Meal Architecture synthesized!', 'success');
+          showToast('Your personalized meal plan is ready!', 'success');
         }
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to generate AI diet plan.', 'error');
+      showToast(getFriendlyErrorMessage(err, "We couldn't generate your nutrition plan right now. Please try again."), 'error');
     } finally {
       setGenerating(false);
     }
@@ -139,7 +140,7 @@ export const DietPage = () => {
         showToast('Macro targets saved successfully!', 'success');
       }
     } catch (err) {
-      showToast('Failed to save diet plan.', 'error');
+      showToast(getFriendlyErrorMessage(err, "We couldn't save your nutrition targets. Please try again."), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -172,7 +173,7 @@ export const DietPage = () => {
             </div>
             <div>
               <p className="font-bold text-sm text-[#8C6A66] font-heading">Profile Biometrics Setup Required</p>
-              <p className="text-[#6B6B6B] dark:text-[#A3A3A3]">You must complete your age, weight, height, and fitness goal profile before synthesizing AI Diet Plans.</p>
+              <p className="text-[#6B6B6B] dark:text-[#A3A3A3]">You must complete your age, weight, height, and fitness goals in your profile before generating nutrition plans.</p>
             </div>
           </div>
           <Link to="/profile">
@@ -197,7 +198,7 @@ export const DietPage = () => {
             disabled={!user?.isProfileSetup}
             title={!user?.isProfileSetup ? 'Set up your profile first' : ''}
           >
-            <Sparkles size={16} /> AI Diet Synthesizer
+            <Sparkles size={16} /> Generate Meal Plan
           </Button>
           <Button variant="secondary" size="md" onClick={() => setIsModalOpen(true)}>
             <Plus size={16} /> Set Custom Macros
@@ -310,8 +311,8 @@ export const DietPage = () => {
         </CardContent>
       </Card>
 
-      {/* AI Diet Synthesizer Preferences Modal */}
-      <Modal isOpen={isAiModalOpen} onClose={() => setIsAiModalOpen(false)} title="Generate AI Diet Plan">
+      {/* Personalized Meal Plan Preferences Modal */}
+      <Modal isOpen={isAiModalOpen} onClose={() => setIsAiModalOpen(false)} title="Generate Personalized Meal Plan">
         <form onSubmit={handleGenerateAI} className="space-y-4">
           <Select
             label="Diet Goal & Metabolic Objective"
@@ -444,7 +445,7 @@ export const DietPage = () => {
           <div className="pt-2 flex justify-end space-x-2">
             <Button variant="secondary" size="md" type="button" onClick={() => setIsAiModalOpen(false)}>Cancel</Button>
             <Button type="submit" variant="accent" size="md" isLoading={generating}>
-              <Sparkles size={16} /> Synthesize Meal Plan
+              <Sparkles size={16} /> Generate Meal Plan
             </Button>
           </div>
         </form>

@@ -49,25 +49,25 @@ export const SettingsPage = () => {
         </CardContent>
       </Card>
 
-      {/* AI Engine Configuration */}
+      {/* Personalization Preferences */}
       <Card>
         <CardHeader>
-          <CardTitle>AI Neural Architecture</CardTitle>
-          <CardDescription>Generative model selection and prompt isolation settings</CardDescription>
+          <CardTitle>Intelligent Personalization</CardTitle>
+          <CardDescription>Adaptive recommendations and coaching preferences</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
           <div className="flex items-center justify-between border-b border-[#E7E5E4] dark:border-[#262626] pb-3">
             <div>
-              <p className="font-bold text-[#111111] dark:text-white">Primary Model</p>
-              <p>Gemini 2.5 Flash (Strict JSON Schema Validation Enabled)</p>
+              <p className="font-bold text-[#111111] dark:text-white">Personalized Coaching</p>
+              <p>Adaptive fitness & nutrition recommendations enabled</p>
             </div>
             <Badge variant="accent">Active</Badge>
           </div>
 
           <div className="flex items-center justify-between pt-1">
             <div>
-              <p className="font-bold text-[#111111] dark:text-white">AI Response Storage</p>
-              <p>Log all prompts and outputs in AIHistory PostgreSQL table</p>
+              <p className="font-bold text-[#111111] dark:text-white">Coaching History & Insights</p>
+              <p>Save training history and personalized recommendations securely</p>
             </div>
             <Badge variant="success">Enabled</Badge>
           </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../lib/axios';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/Badge';
@@ -73,7 +74,7 @@ export const WorkoutLogs = () => {
         showToast('Workout log saved successfully!', 'success');
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to submit workout log.', 'error');
+      showToast(getFriendlyErrorMessage(err, "We couldn't save your workout log. Please try again."), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -90,7 +91,7 @@ export const WorkoutLogs = () => {
           setLogs(logs.filter((l) => l.id !== logId));
           showToast('Workout log deleted.', 'info');
         } catch (err) {
-          showToast('Failed to delete log.', 'error');
+          showToast(getFriendlyErrorMessage(err, "We couldn't delete your workout log. Please try again."), 'error');
         }
       },
     });

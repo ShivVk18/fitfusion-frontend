@@ -26,7 +26,7 @@ const Footer = () => {
           <div className="md:col-span-2">
             <h4 className="text-[10px] font-black tracking-[0.4em] uppercase mb-10 text-amber-500">SYSTEM</h4>
             <ul className="space-y-6">
-              {["AI Trainer", "Diet Engine", "Analytics", "Performance"].map((item) => (
+              {["AI Trainer", "Nutrition Planner", "Analytics", "Performance"].map((item) => (
                 <li key={item} className="text-sm font-bold hover:text-amber-500 transition-colors cursor-pointer">
                   {item}
                 </li>

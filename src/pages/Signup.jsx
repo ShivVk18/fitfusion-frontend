@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Button } from '../components/ui/button';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { AlertCircle, Lock, Mail, User as UserIcon, ArrowLeft } from 'lucide-react';
@@ -38,10 +39,10 @@ export const Signup = () => {
 
       // Auto login after signup
       await login({ signInType: 1, email, password });
-      showToast('Account created! Welcome to FitFusion AI.', 'success');
+      showToast('Account created! Welcome to FitFusion.', 'success');
       navigate('/profile');
     } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed. Please check input details.';
+      const msg = getFriendlyErrorMessage(err, 'Registration failed. Please check input details.');
       setError(msg);
       showToast(msg, 'error');
     } finally {
@@ -70,7 +71,7 @@ export const Signup = () => {
             <img src="/logo.png" alt="FitFusion AI" className="w-11 h-11 rounded-2xl object-cover mx-auto group-hover:scale-105 transition-all shadow-md" />
           </Link>
           <h2 className="text-2xl font-bold text-[#171717] dark:text-white tracking-tight font-heading">Create Account</h2>
-          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Join FitFusion AI for tailored fitness intelligence</p>
+          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Join FitFusion for tailored fitness guidance</p>
         </div>
 
         {error && (

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Button } from '../components/ui/button';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { AlertCircle, Lock, Mail, User as UserIcon, ArrowLeft } from 'lucide-react';
@@ -34,10 +35,10 @@ export const Login = () => {
       };
 
       await login(payload);
-      showToast('Welcome back to FitFusion AI!', 'success');
+      showToast('Welcome back to FitFusion!', 'success');
       navigate('/dashboard');
     } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to sign in. Please check your credentials.';
+      const msg = getFriendlyErrorMessage(err, 'Failed to sign in. Please check your credentials.');
       setError(msg);
       showToast(msg, 'error');
     } finally {
@@ -66,7 +67,7 @@ export const Login = () => {
             <img src="/logo.png" alt="FitFusion AI" className="w-11 h-11 rounded-2xl object-cover mx-auto group-hover:scale-105 transition-all shadow-md" />
           </Link>
           <h2 className="text-2xl font-bold text-[#171717] dark:text-white tracking-tight font-heading">Welcome Back</h2>
-          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Sign in to your FitFusion AI account</p>
+          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Sign in to your FitFusion account</p>
         </div>
 
         {error && (

@@ -30,7 +30,7 @@ const plans = [
     desc: 'For trainers & coaches',
     price: '$49',
     period: '/ month',
-    features: ['Unlimited Client Profiles', 'Team Recovery Dashboard', 'Custom AI Prompts'],
+    features: ['Unlimited Client Profiles', 'Team Recovery Dashboard', 'Custom Coaching Protocols'],
     cta: 'Free in Beta (Soon $49)',
     featured: false,
   },

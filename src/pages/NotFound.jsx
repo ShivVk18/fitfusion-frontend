@@ -49,7 +49,7 @@ export const NotFound = () => {
           </motion.div>
           
           <span className="absolute -bottom-2 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800">
-            Error 404
+            Page Not Found
           </span>
         </div>
 

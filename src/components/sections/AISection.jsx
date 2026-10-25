@@ -36,7 +36,7 @@ const AISection = () => {
               INTELLIGENT <br /> <span className="text-amber-500 italic">FITNESS</span> CORE
             </h2>
             <p className="text-xl md:text-2xl text-foreground/60 leading-relaxed font-medium">
-              Our proprietary neural engine processes biometric data in real-time to eliminate plateauing and minimize injury risk. This isn't coaching; it's computational biology.
+              Our intelligent training system processes your fitness metrics in real-time to eliminate plateaus and optimize recovery. Built to guide high performers with precision.
             </p>
             
             <div className="mt-16 flex flex-col sm:flex-row items-center space-y-6 sm:space-y-0 sm:space-x-8">

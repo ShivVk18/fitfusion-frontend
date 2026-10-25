@@ -19,7 +19,7 @@ export const LandingFooter = () => {
           <h5 className="font-bold text-[#171717] dark:text-white mb-3 font-heading uppercase text-[11px] tracking-wider">Platform</h5>
           <ul className="space-y-2 text-[#6B6B6B] dark:text-[#A3A3A3]">
             <li><a href="#features" className="hover:text-[#171717] dark:hover:text-white transition-colors">Split Generator</a></li>
-            <li><a href="#showcase" className="hover:text-[#171717] dark:hover:text-white transition-colors">AI Dialogue</a></li>
+            <li><a href="#showcase" className="hover:text-[#171717] dark:hover:text-white transition-colors">Coaching Dialogue</a></li>
             <li><a href="#dashboard" className="hover:text-[#171717] dark:hover:text-white transition-colors">Recovery Readiness</a></li>
           </ul>
         </div>
@@ -44,7 +44,7 @@ export const LandingFooter = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 pt-12 mt-12 border-t border-[#E8E6E2] dark:border-[#262626] text-xs text-[#6B6B6B] dark:text-[#A3A3A3] flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p>&copy; 2026 FitFusion AI. Built with precision for production.</p>
+        <p>&copy; 2026 FitFusion AI. Built for peak physical performance.</p>
         <div className="flex space-x-6">
           <span className="hover:text-[#171717] dark:hover:text-white cursor-pointer transition-colors">Twitter</span>
           <span className="hover:text-[#171717] dark:hover:text-white cursor-pointer transition-colors">GitHub</span>

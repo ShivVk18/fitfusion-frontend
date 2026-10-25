@@ -14,7 +14,7 @@ export const ActiveProtocolWidget = ({ currentWorkoutPlan }) => {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex justify-between items-center text-xs text-[#6B6B6B] dark:text-[#A3A3A3] border-b border-[#E8E6E2] dark:border-[#262626] pb-2 font-body">
-          <span>Split Architecture</span>
+          <span>Workout Split</span>
           <span className="font-bold text-[#171717] dark:text-white">{currentWorkoutPlan?.splitType || 'Custom'}</span>
         </div>
         <div className="flex justify-between items-center text-xs text-[#6B6B6B] dark:text-[#A3A3A3] border-b border-[#E8E6E2] dark:border-[#262626] pb-2 font-body">

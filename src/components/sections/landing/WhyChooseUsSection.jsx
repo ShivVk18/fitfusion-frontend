@@ -10,7 +10,7 @@ import {
 const features = [
   {
     icon: Brain,
-    title: 'Gemini AI Coach',
+    title: 'Intelligent Fitness Coach',
     description: 'Chat with an AI coach that understands your biometrics, history, and goals in real-time.',
     badge: 'AI Powered',
   },
@@ -22,7 +22,7 @@ const features = [
   },
   {
     icon: TrendingUp,
-    title: 'Plateau Detection Engine',
+    title: 'Plateau Detection System',
     description: 'Calculates weight velocity and automatically flags fat loss plateaus before momentum stalls.',
     badge: 'Predictive',
   },
@@ -34,7 +34,7 @@ const features = [
   },
   {
     icon: Utensils,
-    title: 'AI Diet Synthesizer',
+    title: 'Personalized Nutrition Planner',
     description: 'Generates macros, meal plans and diet goals tuned to your living setup, cuisine, and budget.',
     badge: 'Nutrition',
   },
@@ -47,12 +47,12 @@ const features = [
   {
     icon: Moon,
     title: 'Sleep & HRV Tracking',
-    description: 'Log sleep quality and recovery state for AI-driven recommendations on rest and deload days.',
+    description: 'Log sleep quality and recovery state for tailored recommendations on rest and deload days.',
     badge: 'Biometrics',
   },
   {
     icon: Flame,
-    title: 'Streak & Motivation Engine',
+    title: 'Streak & Consistency Tracker',
     description: 'Maintain training consistency with intelligent streak tracking and daily readiness insights.',
     badge: 'Consistency',
   },

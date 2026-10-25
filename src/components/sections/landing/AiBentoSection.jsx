@@ -41,7 +41,7 @@ export const AiBentoSection = () => {
             This hits different. Every feature is powered by AI.
           </h2>
           <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3] font-body leading-relaxed">
-            Not just another basic chatbot wrapper. FitFusion parses your daily stats, locks in your biometrics, and feeds clean data to our custom AI model for recommendations that hit different.
+            FitFusion analyzes your daily workouts, biometrics, and recovery to deliver intelligent, personalized coaching tailored precisely to your body.
           </p>
         </motion.div>
 
@@ -199,7 +199,7 @@ export const AiBentoSection = () => {
               <Badge variant="accent" className="text-[9px]">Nutrition</Badge>
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#171717] dark:text-white font-heading">AI Diet Synthesizer</h3>
+              <h3 className="text-base font-bold text-[#171717] dark:text-white font-heading">Custom Nutrition Planner</h3>
               <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mt-1.5 font-body leading-relaxed">
                 Tuned for your diet type, living setup (PG/Hostel/Home), whey schedule, cuisine, and budget.
               </p>
@@ -256,7 +256,7 @@ export const AiBentoSection = () => {
                 <div>
                   <h3 className="text-xl font-bold text-[#171717] dark:text-white font-heading">Ready to train smarter?</h3>
                   <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3] font-body mt-0.5">
-                    Start your free protocol — AI builds your entire fitness architecture in seconds.
+                    Start your free protocol — get your personalized fitness plan in seconds.
                   </p>
                 </div>
               </div>

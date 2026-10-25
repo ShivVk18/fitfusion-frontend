@@ -26,7 +26,7 @@ export const HeroSection = () => {
           </h1>
 
           <p className="text-base sm:text-lg text-[#6B6B6B] dark:text-[#A3A3A3] max-w-xl font-normal leading-relaxed font-body">
-            Designed like a high-performance productivity engine. Custom workout splits, real-time plateau detection, diet optimization, and recovery scoring.
+            Designed for high-performance training. Custom workout splits, real-time plateau detection, diet optimization, and recovery scoring.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-4">

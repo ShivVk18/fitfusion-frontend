@@ -26,7 +26,7 @@ export const Subscription = () => {
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight font-heading">Unleash Next-Gen Fitness Intelligence</h2>
           <p className="text-sm text-[#A3A3A3] leading-relaxed">
-            Our premium AI engine subscriptions are currently in private beta. Early adopters will receive lifetime promotional access upon official release.
+            Our premium memberships are currently in private beta. Early adopters will receive lifetime promotional access upon official release.
           </p>
         </div>
         <div className="relative z-10 shrink-0">
@@ -93,8 +93,8 @@ export const Subscription = () => {
                   </span>
                   <Badge variant="accent">Private Beta</Badge>
                 </div>
-                <CardTitle className="text-2xl font-bold font-heading mt-2">Elite AI Strategist</CardTitle>
-                <CardDescription>Synthesize deep fitness logs via proprietary AI pipelines</CardDescription>
+                <CardTitle className="text-2xl font-bold font-heading mt-2">Elite Performance</CardTitle>
+                <CardDescription>Advanced personalization and intelligent training guidance</CardDescription>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
                 <div className="flex items-baseline">
@@ -104,11 +104,11 @@ export const Subscription = () => {
                 <ul className="space-y-3 text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
                   <li className="flex items-center space-x-2.5">
                     <Check size={14} className="text-[#7B6A58] dark:text-[#C5B39E]" />
-                    <span>Unlimited AI Diet Plan & Workout Split synthesizers</span>
+                    <span>Unlimited meal plans and workout split generation</span>
                   </li>
                   <li className="flex items-center space-x-2.5">
                     <Check size={14} className="text-[#7B6A58] dark:text-[#C5B39E]" />
-                    <span>Plates Macro Scanner (AI Multimodal Camera upload)</span>
+                    <span>Visual Meal & Macro Scanner</span>
                   </li>
                   <li className="flex items-center space-x-2.5">
                     <Check size={14} className="text-[#7B6A58] dark:text-[#C5B39E]" />
@@ -116,7 +116,7 @@ export const Subscription = () => {
                   </li>
                   <li className="flex items-center space-x-2.5">
                     <Check size={14} className="text-[#7B6A58] dark:text-[#C5B39E]" />
-                    <span>Custom model selection configurations</span>
+                    <span>Advanced coaching preferences & customization</span>
                   </li>
                 </ul>
               </CardContent>
@@ -135,7 +135,7 @@ export const Subscription = () => {
                 <Lock size={18} />
               </div>
               <h4 className="font-bold text-sm text-[#171717] dark:text-white font-heading">Launching Soon</h4>
-              <p className="text-[11px] text-[#6B6B6B] dark:text-[#A3A3A3]">This plan will become available during early public beta testing phase.</p>
+              <p className="text-[11px] text-[#6B6B6B] dark:text-[#A3A3A3]">This tier will become available during early public access.</p>
             </div>
           </div>
         </div>

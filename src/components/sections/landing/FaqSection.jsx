@@ -6,19 +6,19 @@ export const FaqSection = () => {
   const faqs = [
     {
       q: "How does FitFusion AI generate custom workout splits?",
-      a: "Our AI engine analyzes your biometric profile, physical goals, injuries, and available days per week to output scientifically structured hypertrophy or strength splits."
+      a: "FitFusion analyzes your biometric profile, physical goals, injuries, and available days per week to create scientifically structured hypertrophy or strength splits."
     },
     {
       q: "How does real-time plateau detection work?",
-      a: "The backend analytics engine tracks weight loss velocity and muscle measurement trends across consecutive logs. If progress stalls over a 2-week window, it triggers automated split & diet adjustments."
+      a: "FitFusion tracks weight loss velocity and muscle measurement trends across consecutive logs. If progress stalls over a 2-week window, it suggests tailored workout and diet adjustments."
     },
     {
       q: "Can I customize macro targets manually?",
-      a: "Yes. You can use our AI diet generator or manually specify exact daily calorie, protein, carb, and fat goals in the Diet Studio."
+      a: "Yes. You can use our personalized nutrition planner or manually specify exact daily calorie, protein, carb, and fat goals in the Diet Studio."
     },
     {
       q: "How is the Recovery Score calculated?",
-      a: "Recovery readiness is calculated using a deterministic multi-variable algorithm incorporating sleep hours, soreness, fatigue, mental stress, and hydration."
+      a: "Recovery readiness is calculated from sleep hours, soreness, fatigue, stress levels, and hydration to give you a clear daily readiness score."
     }
   ];
 

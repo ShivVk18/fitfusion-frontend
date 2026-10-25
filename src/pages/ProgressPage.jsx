@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../lib/axios';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/Badge';
@@ -65,7 +66,7 @@ export const ProgressPage = () => {
         showToast('Body measurement entry logged successfully!', 'success');
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to add progress entry.', 'error');
+      showToast(getFriendlyErrorMessage(err, "We couldn't save your progress entry. Please try again."), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -93,7 +94,7 @@ export const ProgressPage = () => {
         </Button>
       </div>
 
-      {/* Backend Analytics Cards */}
+      {/* Analytics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardDescription className="uppercase tracking-wider">Weight Velocity</CardDescription>
@@ -137,7 +138,7 @@ export const ProgressPage = () => {
           <div>
             <h4 className="font-bold text-sm">Plateau Warning Triggered</h4>
             <p className="mt-0.5 text-amber-800 dark:text-amber-300">
-              Weight measurements have stayed within a 0.5kg band over recent logs. Consider requesting an AI progress adjustment to recalculate caloric deficit or training splits.
+              Weight measurements have stayed within a 0.5kg band over recent logs. Consider requesting a progress adjustment to update your nutrition or training plan.
             </p>
           </div>
         </div>

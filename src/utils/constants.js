@@ -11,7 +11,7 @@ export const BRAND_LINE = "Not a workout app. A performance system.";
 export const PHILOSOPHY_ITEMS = [
   {
     title: "Adaptive Training",
-    description: "Neural networks that adjust your load in real-time based on CNS fatigue.",
+    description: "Intelligent adjustments that balance your training load in real-time based on your recovery.",
   },
   {
     title: "Data Driven Growth",
@@ -19,7 +19,7 @@ export const PHILOSOPHY_ITEMS = [
   },
   {
     title: "Recovery Intelligence",
-    description: "Optimize your downtime with AI-analyzed sleep and biometric feedback.",
+    description: "Optimize your downtime with personalized sleep and biometric insights.",
   },
 ];
 

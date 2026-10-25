@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import api from '../lib/axios';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { getFriendlyErrorMessage } from '../lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/Badge';
@@ -39,7 +40,7 @@ export const WorkoutPlan = () => {
 
   const handleGenerateAI = async () => {
     if (!user?.isProfileSetup) {
-      showToast('Please complete your profile biometrics before generating AI workout plans.', 'warning');
+      showToast('Please complete your profile biometrics before generating workout plans.', 'warning');
       return;
     }
 
@@ -51,10 +52,10 @@ export const WorkoutPlan = () => {
         setPlans([newPlan, ...plans]);
         setActivePlan(newPlan);
         setSelectedDayIndex(0);
-        showToast('AI Workout Plan synthesized successfully!', 'success');
+        showToast('Your personalized workout plan is ready!', 'success');
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to generate AI workout plan.', 'error');
+      showToast(getFriendlyErrorMessage(err, "We couldn't generate your workout plan right now. Please try again."), 'error');
     } finally {
       setGenerating(false);
     }
@@ -96,7 +97,7 @@ export const WorkoutPlan = () => {
             </div>
             <div>
               <p className="font-bold text-sm text-[#8C6A66] font-heading">Profile Setup Required</p>
-              <p className="text-[#6B6B6B] dark:text-[#A3A3A3]">Complete your age, weight, height, and training goals in your Profile before synthesizing AI Workout Plans.</p>
+              <p className="text-[#6B6B6B] dark:text-[#A3A3A3]">Complete your age, weight, height, and training goals in your Profile before generating workout plans.</p>
             </div>
           </div>
           <Link to="/profile">
@@ -135,7 +136,7 @@ export const WorkoutPlan = () => {
             disabled={!user?.isProfileSetup}
             title={!user?.isProfileSetup ? 'Set up profile first' : ''}
           >
-            <Sparkles size={14} /> Generate AI Plan
+            <Sparkles size={14} /> Generate Workout Plan
           </Button>
         </div>
       </div>
@@ -267,7 +268,7 @@ export const WorkoutPlan = () => {
           <Dumbbell size={36} className="mx-auto text-[#7B6A58] dark:text-[#C5B39E]" />
           <h3 className="text-xl font-bold text-[#171717] dark:text-white font-heading">No Active Workout Protocol</h3>
           <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] max-w-sm mx-auto font-body">
-            Generate an AI personalized training program tailored to your goals and schedule.
+            Generate a personalized training program tailored to your goals and schedule.
           </p>
           <Button
             variant="accent"
@@ -276,7 +277,7 @@ export const WorkoutPlan = () => {
             isLoading={generating}
             disabled={!user?.isProfileSetup}
           >
-            <Sparkles size={16} /> Generate AI Workout Plan
+            <Sparkles size={16} /> Generate Workout Plan
           </Button>
         </Card>
       )}

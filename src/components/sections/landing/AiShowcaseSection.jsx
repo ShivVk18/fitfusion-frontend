@@ -29,12 +29,12 @@ export const AiShowcaseSection = () => {
 
         {/* Right Side: Description */}
         <div className="space-y-6">
-          <Badge variant="accent">Supercharged AI Engine</Badge>
+          <Badge variant="accent">Intelligent Personalization</Badge>
           <h2 className="text-3xl md:text-4xl font-bold text-[#171717] dark:text-white tracking-tight font-heading">
-            Your AI Coach has entered the chat.
+            Your Personal Coach has entered the chat.
           </h2>
           <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3] leading-relaxed font-body">
-            AI doesn&apos;t guess, no cap. We compute your strength trend and fat loss velocity first, then feed the stats straight into our AI for advice that actually matches your vibe.
+            FitFusion doesn&apos;t guess. We analyze your strength trends and progress velocity first to deliver personalized guidance tailored to your goals.
           </p>
         </div>
       </div>

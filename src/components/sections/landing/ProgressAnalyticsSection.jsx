@@ -64,7 +64,7 @@ export const ProgressAnalyticsSection = () => {
             Live metrics &amp; visual progress charts.
           </h2>
           <p className="text-sm font-body leading-relaxed" style={{ color: subColor }}>
-            Every log entry feeds the analytics engine. Watch your trends move in real-time.
+            Every workout and check-in builds your visual progress dashboard. Watch your trends move in real-time.
           </p>
         </motion.div>
 
