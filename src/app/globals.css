@@ -2,24 +2,26 @@
 
 :root {
   --background: #F7F7F3;
-  --background-secondary: #F0F1EC;
+  --background-secondary: #F0F1EB;
   --surface: #FFFFFF;
-  --surface-muted: #F0F1EC;
+  --surface-muted: #F0F1EB;
 
-  --foreground: #171917;
+  --foreground: #191A18;
   --foreground-secondary: #777A73;
   --muted: #777A73;
 
   --border: #E8E9E3;
 
-  --primary: #171917;
+  --primary: #191A18;
   --primary-foreground: #FFFFFF;
 
-  --accent: #D5F16A;
+  --accent: #D5F36A;
+  --accent-hover: #C5E653;
   --accent-soft: #EEF6D0;
 
-  --success: #29C77A;
-  --danger: #E45C5C;
+  --success: #35B879;
+  --warning: #E9A23B;
+  --danger: #E36B62;
 
   --radius: 0.75rem;
 }
