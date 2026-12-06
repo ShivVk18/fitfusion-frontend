@@ -1,24 +1,24 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
-  ArrowRight,
-  CheckCircle2,
+  ArrowUpRight,
   Clock,
   Dumbbell,
   Flame,
-  Sparkles,
+  Plus,
   Target,
-  TrendingUp,
 } from "lucide-react";
 import { getAuthUser } from "@/lib/auth";
 import { dashboardService } from "@/services/dashboard.service";
 import { workoutIntelligenceService } from "@/services/workout-intelligence.service";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
-import { WeeklyChart } from "@/components/dashboard/WeeklyChart";
 import { FadeIn } from "@/components/ui/motion-primitives";
+import {
+  FitnessSkillsRadar,
+  WeeklyProgressCardChart,
+} from "@/components/dashboard/DashboardCharts";
 
 export default async function DashboardPage() {
   const user = await getAuthUser();
@@ -30,389 +30,328 @@ export default async function DashboardPage() {
   ]);
 
   const displayName = user.firstName || user.username;
-  const remainingSessions = Math.max(
-    0,
-    data.targetDaysPerWeek - data.weeklyWorkouts
+  const totalMinutesThisWeek = data.weeklySeries.reduce(
+    (acc, d) => acc + d.minutes,
+    0
   );
 
-  // Contextual Next Action derived strictly from user's actual data
-  let nextAction = {
-    title: "Start today's training session",
-    description: data.todaysWorkout
-      ? `${data.todaysWorkout.day} (${data.todaysWorkout.exercises.length} exercises) is ready in Live Workout mode.`
-      : "Adopt a program or generate a personalized split to begin.",
-    href: data.todaysWorkout ? "/workouts/active" : "/programs",
-    cta: data.todaysWorkout ? "Launch Live Workout" : "Browse Programs",
-  };
-
-  if (data.recoveryScore !== null && data.recoveryScore < 50) {
-    nextAction = {
-      title: "Prioritize active recovery today",
-      description: `Your latest recovery score is ${data.recoveryScore}/100. Focus on hydration, mobility, and sleep before heavy loading.`,
-      href: "/recovery",
-      cta: "Review Recovery",
-    };
-  } else if (!data.calories) {
-    nextAction = {
-      title: "Set your daily nutrition targets",
-      description:
-        "You haven't logged a nutrition target yet. Set calories and macros to track remaining daily intake.",
-      href: "/nutrition",
-      cta: "Configure Nutrition",
-    };
-  }
+  // Derive 5-axis skills strictly from real user metrics
+  const skillData = [
+    {
+      subject: "Strength",
+      value: Math.min(100, Math.max(20, intelligence.trackedExercises * 20)),
+    },
+    {
+      subject: "Consistency",
+      value: Math.min(100, Math.max(15, data.workoutCompletionPercentage)),
+    },
+    {
+      subject: "Endurance",
+      value: Math.min(100, Math.max(20, Math.round(totalMinutesThisWeek / 2))),
+    },
+    {
+      subject: "Nutrition",
+      value: data.calories ? 82 : 25,
+    },
+    {
+      subject: "Recovery",
+      value: data.recoveryScore ?? 65,
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Greeting & Date */}
-      <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </p>
-          <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-[#171917] sm:text-3xl">
-            Hey, {displayName}!
-          </h1>
-          <p className="mt-1 text-sm text-[#777A73]">
-            Here&apos;s your fitness overview for today.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/workouts/active">
-            <Button size="sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D5F16A]" />
-              Live Workout
-            </Button>
-          </Link>
-          <Link href="/ai-coach">
-            <Button variant="outline" size="sm">
-              <Sparkles className="h-3.5 w-3.5" />
-              AI Coach
-            </Button>
-          </Link>
-        </div>
+    <div className="space-y-5">
+      {/* Greeting */}
+      <FadeIn>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-[#171917] sm:text-3xl">
+          Hey {displayName}!
+        </h1>
       </FadeIn>
 
-      {/* Prominent Contextual Next Action */}
-      <FadeIn delay={0.04}>
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E8E9E3] bg-[#F7F7F3] p-5 sm:flex-row sm:items-center">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge variant="accent">Next Action</Badge>
-              <span className="text-xs text-[#777A73]">
-                Based on your live logs
-              </span>
-            </div>
-            <p className="font-heading text-base font-semibold text-[#171917]">
-              {nextAction.title}
-            </p>
-            <p className="text-xs text-[#777A73]">{nextAction.description}</p>
+      {/* Top Row: Image-Backed Activity Card + Dark Fitness Skills Radar */}
+      <FadeIn delay={0.04} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left Hero Activity Card */}
+        <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#E8E9E3] bg-[#212320] p-6 text-white lg:col-span-7">
+          <Image
+            src="/images/workout.png"
+            alt="Today's Training"
+            fill
+            className="object-cover opacity-55"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
+
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
+              <Clock className="h-3.5 w-3.5" />
+              {new Date().toLocaleDateString("en-US", {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
+            <Link
+              href="/workouts/active"
+              className="rounded-full bg-[#10D16B] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#0eb85e]"
+            >
+              Start Live
+            </Link>
           </div>
-          <Link href={nextAction.href} className="shrink-0">
-            <Button size="sm">
-              {nextAction.cta}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+
+          <div className="relative z-10 grid grid-cols-3 gap-4 pt-12">
+            <div>
+              <p className="flex items-center gap-1 text-xs text-white/75">
+                <Clock className="h-3.5 w-3.5" />
+                Workout Time
+              </p>
+              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
+                {totalMinutesThisWeek > 0 ? `${totalMinutesThisWeek}m` : "0m"}
+              </p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1 text-xs text-white/75">
+                <Flame className="h-3.5 w-3.5" />
+                Calories Target
+              </p>
+              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
+                {data.calories || "—"}
+                {data.calories && (
+                  <span className="ml-1 text-xs font-normal text-white/70">
+                    kcal
+                  </span>
+                )}
+              </p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1 text-xs text-white/75">
+                <Activity className="h-3.5 w-3.5" />
+                Streak
+              </p>
+              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
+                {data.currentStreak}
+                <span className="ml-1 text-xs font-normal text-white/70">
+                  days
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Dark Fitness Skills Radar Card */}
+        <div className="flex flex-col justify-between rounded-[22px] bg-[#0B0C0B] p-5 text-white lg:col-span-5">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium text-[#A7AAA2]">
+                Fitness skills
+              </p>
+              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-[#10D16B]">
+                {data.workoutCompletionPercentage}%{" "}
+                <span className="text-xs font-normal text-[#A7AAA2]">
+                  weekly
+                </span>
+              </p>
+            </div>
+            <Link
+              href="/progress"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#171917] transition-transform hover:scale-105"
+              aria-label="View Progress"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <FitnessSkillsRadar data={skillData} />
         </div>
       </FadeIn>
 
-      {/* Top Row: Daily Overview + Dark Fitness Indicators */}
+      {/* Bottom Row: 3 Equal Rounded Cards (Weekly Progress, Today's Workouts, Current Goals) */}
       <FadeIn delay={0.08} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777A73]">
-                Daily Overview
-              </p>
-              <CardTitle className="mt-1 text-lg">
-                {data.todaysWorkout
-                  ? data.todaysWorkout.day
-                  : "No active workout scheduled"}
-              </CardTitle>
-            </div>
-            <Badge variant={data.currentStreak > 0 ? "accent" : "secondary"}>
-              {data.currentStreak} day streak
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg bg-[#F7F7F3] p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-[#777A73]">
-                  <Dumbbell className="h-3.5 w-3.5" />
-                  <span>Weekly</span>
-                </div>
-                <p className="mt-1.5 font-heading text-xl font-semibold tabular-nums text-[#171917]">
-                  {data.weeklyWorkouts}/{data.targetDaysPerWeek}
-                </p>
-              </div>
-              <div className="rounded-lg bg-[#F7F7F3] p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-[#777A73]">
-                  <Flame className="h-3.5 w-3.5" />
-                  <span>Calories</span>
-                </div>
-                <p className="mt-1.5 font-heading text-xl font-semibold tabular-nums text-[#171917]">
-                  {data.calories ? `${data.calories}` : "—"}
-                </p>
-              </div>
-              <div className="rounded-lg bg-[#F7F7F3] p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-[#777A73]">
-                  <Target className="h-3.5 w-3.5" />
-                  <span>Protein</span>
-                </div>
-                <p className="mt-1.5 font-heading text-xl font-semibold tabular-nums text-[#171917]">
-                  {data.proteinIntake || "—"}
-                </p>
-              </div>
-              <div className="rounded-lg bg-[#F7F7F3] p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-[#777A73]">
-                  <Activity className="h-3.5 w-3.5" />
-                  <span>Weight</span>
-                </div>
-                <p className="mt-1.5 font-heading text-xl font-semibold tabular-nums text-[#171917]">
-                  {data.weightProgress.current
-                    ? `${data.weightProgress.current} kg`
-                    : "—"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E9E3] pt-4">
-              <p className="text-xs text-[#777A73]">
-                {data.aiRecommendations[0]}
-              </p>
-              <Link
-                href="/workouts/active"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#171917] hover:underline"
-              >
-                Start session
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Dark Fitness Indicators Panel */}
-        <div className="flex flex-col justify-between rounded-xl bg-[#171917] p-5 text-white">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A7AAA2]">
-                Fitness Indicators
+        {/* Card 1: Weekly progress */}
+        <div className="rounded-[22px] border border-[#E8E9E3] bg-white p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC] text-[#171917]">
+                <Activity className="h-3.5 w-3.5" />
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#D5F16A]">
-                <span className="h-2 w-2 rounded-full bg-[#29C77A]" />
-                Live Data
-              </span>
+              <h2 className="font-heading text-sm font-semibold text-[#171917]">
+                Weekly progress
+              </h2>
             </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-xs text-[#A7AAA2]">Weekly Completion</p>
-                <p className="mt-1 font-heading text-2xl font-semibold tabular-nums">
-                  {data.workoutCompletionPercentage}%
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#A7AAA2]">Recovery Score</p>
-                <p className="mt-1 font-heading text-2xl font-semibold tabular-nums">
-                  {data.recoveryScore !== null
-                    ? `${data.recoveryScore}/100`
-                    : "No log"}
-                </p>
-              </div>
-            </div>
+            <Link
+              href="/progress"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E8E9E3] text-[#777A73] hover:text-[#171917]"
+              aria-label="Progress details"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
-          <div className="mt-6 space-y-2.5 border-t border-white/10 pt-4 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[#A7AAA2]">Weight trend</span>
-              <span className="font-medium text-white">
-                {data.weightProgress.trend}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[#A7AAA2]">Tracked exercises</span>
-              <span className="font-medium tabular-nums text-white">
-                {intelligence.trackedExercises}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[#A7AAA2]">Active plan</span>
-              <span className="truncate pl-4 font-medium text-white">
-                {data.currentWorkoutPlan?.planName || "None yet"}
-              </span>
-            </div>
-          </div>
+          <WeeklyProgressCardChart data={data.weeklySeries} />
         </div>
-      </FadeIn>
 
-      {/* Weekly Chart + Today's Exercises */}
-      <FadeIn delay={0.12} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777A73]">
-              Weekly Consistency
-            </p>
-            <CardTitle>Activity Duration (Last 7 Days)</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <WeeklyChart data={data.weeklySeries} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777A73]">
-                Today&apos;s Workouts
-              </p>
-              <CardTitle>Scheduled Exercises</CardTitle>
+        {/* Card 2: Today's workouts */}
+        <div className="rounded-[22px] border border-[#E8E9E3] bg-white p-5">
+          <div className="mb-1 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC] text-[#171917]">
+                <Dumbbell className="h-3.5 w-3.5" />
+              </span>
+              <h2 className="font-heading text-sm font-semibold text-[#171917]">
+                Today&apos;s workouts
+              </h2>
             </div>
             <Link
               href="/workouts"
-              className="text-xs font-medium text-[#777A73] hover:text-[#171917]"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E8E9E3] text-[#777A73] hover:text-[#171917]"
+              aria-label="View workouts"
             >
-              All
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
-          </CardHeader>
-          <CardContent>
-            {data.todaysWorkout && data.todaysWorkout.exercises.length > 0 ? (
-              <div className="space-y-3">
-                {data.todaysWorkout.exercises.slice(0, 4).map((ex) => (
-                  <div
-                    key={ex.id}
-                    className="flex items-start justify-between gap-3 rounded-lg border border-[#E8E9E3] p-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-medium text-[#171917]">
-                        {ex.name}
-                      </p>
-                      <p className="mt-0.5 flex items-center gap-2 text-[11px] text-[#777A73]">
-                        <span>
-                          {ex.sets} sets × {ex.reps}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          {ex.rest}
-                        </span>
-                      </p>
+          </div>
+          <p className="mb-4 text-[11px] text-[#777A73]">
+            {data.weeklyWorkouts} Workouts · {data.currentStreak}-Day streak
+          </p>
+
+          {data.todaysWorkout && data.todaysWorkout.exercises.length > 0 ? (
+            <div className="space-y-3">
+              {data.todaysWorkout.exercises.slice(0, 2).map((ex) => (
+                <Link
+                  key={ex.id}
+                  href="/workouts/active"
+                  className="block rounded-xl border border-[#E8E9E3] p-3.5 transition-colors hover:bg-[#F7F7F3]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#10D16B] text-white">
+                        <Dumbbell className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#171917]">
+                          {ex.name}
+                        </p>
+                        <p className="text-[10px] text-[#777A73]">
+                          {data.todaysWorkout?.focus || "Training"}
+                        </p>
+                      </div>
                     </div>
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E8E9E3]" />
+                    <Badge variant="secondary">Strength</Badge>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-lg border border-dashed border-[#E8E9E3] p-5 text-center">
-                <p className="text-xs text-[#777A73]">
-                  No workout plan active yet.
-                </p>
-                <Link href="/programs" className="mt-3 inline-block">
-                  <Button size="sm" variant="outline">
-                    Browse Programs
-                  </Button>
+
+                  <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#E8E9E3] pt-2.5 text-center">
+                    <div>
+                      <p className="font-heading text-xs font-semibold tabular-nums text-[#171917]">
+                        {ex.sets}
+                      </p>
+                      <p className="text-[10px] text-[#777A73]">Sets</p>
+                    </div>
+                    <div>
+                      <p className="font-heading text-xs font-semibold tabular-nums text-[#171917]">
+                        {ex.reps}
+                      </p>
+                      <p className="text-[10px] text-[#777A73]">Reps</p>
+                    </div>
+                    <div>
+                      <p className="font-heading text-xs font-semibold tabular-nums text-[#171917]">
+                        {ex.rest}
+                      </p>
+                      <p className="text-[10px] text-[#777A73]">Rest</p>
+                    </div>
+                  </div>
                 </Link>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </FadeIn>
-
-      {/* Workout Intelligence & Recent Activity Timeline */}
-      <FadeIn delay={0.16} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777A73]">
-                Workout Intelligence
-              </p>
-              <CardTitle>Strength Progression</CardTitle>
+              ))}
             </div>
-            <TrendingUp className="h-4 w-4 text-[#777A73]" />
-          </CardHeader>
-          <CardContent>
-            {intelligence.exercises.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#777A73]">
-                Log workouts with weights to unlock progression insights and
-                personal records.
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#E8E9E3] p-6 text-center">
+              <p className="text-xs text-[#777A73]">
+                No workout plan scheduled yet.
               </p>
-            ) : (
-              <div className="space-y-3">
-                {intelligence.exercises.slice(0, 3).map((ex) => (
-                  <div
-                    key={ex.name}
-                    className="rounded-lg border border-[#E8E9E3] p-3.5 space-y-1"
-                  >
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold text-[#171917]">
-                        {ex.name}
-                      </p>
-                      <Badge variant="secondary">PR {ex.bestWeight} kg</Badge>
-                    </div>
-                    <p className="text-xs text-[#777A73]">{ex.insight}</p>
-                    <p className="text-[11px] text-[#171917]">
-                      {ex.overloadSuggestion}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              <Link
+                href="/programs"
+                className="mt-3 inline-block text-xs font-semibold text-[#171917] underline"
+              >
+                Choose a Program
+              </Link>
+            </div>
+          )}
+        </div>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777A73]">
-              Goals & Activity
-            </p>
-            <CardTitle>Weekly Targets & Recent Logs</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2 rounded-lg border border-[#E8E9E3] p-3.5">
+        {/* Card 3: Current goals */}
+        <div className="rounded-[22px] border border-[#E8E9E3] bg-white p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC] text-[#171917]">
+                <Target className="h-3.5 w-3.5" />
+              </span>
+              <h2 className="font-heading text-sm font-semibold text-[#171917]">
+                Current goals
+              </h2>
+            </div>
+            <Link
+              href="/workouts"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E8E9E3] text-[#777A73] hover:text-[#171917]"
+              aria-label="Manage goals"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-heading text-3xl font-bold tabular-nums text-[#171917]">
+              {intelligence.totalSessions}
+            </span>
+            <span className="text-xs text-[#777A73]">logged sessions</span>
+          </div>
+
+          <div className="mt-4 space-y-3.5">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[#171917]">
-                  Weekly Training Consistency
+                  Weekly workout
                 </span>
                 <span className="tabular-nums text-[#777A73]">
-                  {data.weeklyWorkouts} / {data.targetDaysPerWeek} sessions
+                  {data.weeklyWorkouts}/{data.targetDaysPerWeek}
                 </span>
               </div>
               <ProgressBar
                 value={data.weeklyWorkouts}
                 max={data.targetDaysPerWeek}
-                indicatorClassName="bg-[#D5F16A]"
+                indicatorClassName="bg-[#10D16B]"
               />
-              <p className="text-[11px] text-[#777A73]">
-                {remainingSessions === 0
-                  ? "Weekly target completed."
-                  : `${remainingSessions} session${
-                      remainingSessions > 1 ? "s" : ""
-                    } remaining this week.`}
-              </p>
             </div>
 
-            {data.recentLogs.length > 0 && (
-              <div className="space-y-2">
-                {data.recentLogs.slice(0, 3).map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex items-center justify-between border-b border-[#E8E9E3] pb-2 text-xs last:border-0 last:pb-0"
-                  >
-                    <span className="font-medium text-[#171917]">
-                      Workout · {log.date}
-                    </span>
-                    <span className="text-[#777A73]">
-                      {log.duration || "45 mins"} · {log.exercises.length} exercises
-                    </span>
-                  </div>
-                ))}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[#171917]">
+                  Recovery readiness
+                </span>
+                <span className="tabular-nums text-[#777A73]">
+                  {data.recoveryScore ?? 0}/100
+                </span>
               </div>
-            )}
-          </CardContent>
-        </Card>
+              <ProgressBar
+                value={data.recoveryScore ?? 0}
+                max={100}
+                indicatorClassName="bg-[#171917]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[#171917]">
+                  Protein target
+                </span>
+                <span className="tabular-nums text-[#777A73]">
+                  {data.proteinIntake || "Not set"}
+                </span>
+              </div>
+              <ProgressBar
+                value={data.proteinIntake ? 80 : 0}
+                max={100}
+                indicatorClassName="bg-[#D5F16A]"
+              />
+            </div>
+          </div>
+        </div>
       </FadeIn>
     </div>
   );

@@ -1,450 +1,362 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  Camera,
-  CheckCircle2,
-  Mic,
-  Sparkles,
-  TrendingUp,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { PROGRAMS_CATALOG } from "@/lib/programs-catalog";
+
+const heroGallery = [
+  { src: "/images/workout.png", alt: "Strength training", tilt: "-rotate-3 translate-y-2" },
+  { src: "/images/body.png", alt: "Conditioning", tilt: "rotate-2 -translate-y-1" },
+  { src: "/images/diet.png", alt: "Nutrition prep", tilt: "-rotate-2 translate-y-1" },
+  { src: "/images/recovery.png", alt: "Active recovery", tilt: "rotate-3 -translate-y-1" },
+  { src: "/images/workout.png", alt: "Progressive overload", tilt: "-rotate-1 translate-y-2" },
+];
+
+const whyItems = [
+  {
+    num: "1.",
+    title: "Structured Training",
+    desc: "Weekly splits calibrated to your experience level, schedule, and recovery capacity.",
+  },
+  {
+    num: "2.",
+    title: "Live Voice & Pose Coach",
+    desc: "Hands-free spoken rep cues, rest timers, and optional local camera rep counting.",
+  },
+  {
+    num: "4.",
+    title: "Measurable Progression",
+    desc: "Automatic personal record tracking and data-backed progressive overload insights.",
+  },
+  {
+    num: "3.",
+    title: "Personalized Nutrition",
+    desc: "Daily macro targets and practical meal plans tailored to your dietary preferences.",
+  },
+];
 
 export function LandingSections() {
   return (
-    <main className="flex-1 bg-[#F7F7F3] text-[#171917]">
-      {/* Hero — Split Editorial Composition */}
-      <section className="bg-white border-b border-[#E8E9E3] pt-14 pb-20 sm:pt-20 sm:pb-24">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#777A73]">
-              Personal Fitness Operating System
-            </p>
-            <h1 className="font-heading text-4xl font-semibold tracking-tight text-[#171917] sm:text-5xl lg:text-[52px] lg:leading-[1.08]">
-              Make every workout count.
-            </h1>
-            <p className="max-w-lg text-base leading-relaxed text-[#777A73] sm:text-lg">
-              Train with purpose, understand your progress and build habits that
-              actually last.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link href="/register">
-                <Button size="lg">
-                  Start your journey
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/#features">
-                <Button variant="outline" size="lg">
-                  Explore features
-                </Button>
-              </Link>
-            </div>
-          </div>
+    <main className="flex-1 bg-white text-[#171917]">
+      {/* Section 1 — Centered Editorial Hero + Angled Photo Strip */}
+      <section className="overflow-hidden bg-white pt-16 pb-16 sm:pt-24 sm:pb-20">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <h1 className="font-heading text-4xl font-semibold tracking-tight text-[#171917] sm:text-5xl md:text-[54px] md:leading-[1.1]">
+            Make Every Workout Count.
+            <br />
+            Build Lasting Strength.
+          </h1>
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#777A73] sm:text-base">
+            Train with purpose, understand your progress and build habits that
+            actually last.
+          </p>
 
-          {/* Authentic FitFusion Product Showcase */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-[#E8E9E3] bg-[#F7F7F3] p-3 sm:p-4">
-              <div className="space-y-3 rounded-xl border border-[#E8E9E3] bg-white p-5">
-                <div className="flex items-center justify-between border-b border-[#E8E9E3] pb-3.5">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#777A73]">
-                      Workout of the Day
-                    </p>
-                    <p className="mt-0.5 font-heading text-base font-semibold text-[#171917]">
-                      Upper Strength · 45 min
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF6D0] px-2.5 py-1 text-[11px] font-medium text-[#171917]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#29C77A]" />
-                    Ready
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-lg bg-[#F7F7F3] p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-[#777A73]">
-                      Calories
-                    </p>
-                    <p className="mt-1 font-heading text-sm font-semibold tabular-nums text-[#171917]">
-                      2,200 kcal
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#F7F7F3] p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-[#777A73]">
-                      Protein
-                    </p>
-                    <p className="mt-1 font-heading text-sm font-semibold tabular-nums text-[#171917]">
-                      150g / 160g
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-[#F7F7F3] p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-[#777A73]">
-                      Recovery
-                    </p>
-                    <p className="mt-1 font-heading text-sm font-semibold tabular-nums text-[#171917]">
-                      86 / 100
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-[#E8E9E3] p-3.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#171917]">
-                      Weekly consistency
-                    </span>
-                    <span className="tabular-nums text-[#777A73]">
-                      3 / 4 sessions
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex items-end gap-1.5 h-10">
-                    {[60, 85, 0, 90, 75, 0, 40].map((h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-sm bg-[#F0F1EC] h-full flex items-end"
-                      >
-                        {h > 0 && (
-                          <div
-                            className={`w-full rounded-sm ${
-                              i === 3 ? "bg-[#D5F16A]" : "bg-[#171917]"
-                            }`}
-                            style={{ height: `${h}%` }}
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature 1: Intelligent Workout Tracking (Asymmetric 2-col) */}
-      <section id="features" className="py-20 sm:py-24">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-              01 · Intelligent Workout Tracking
-            </p>
-            <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917]">
-              Know when to add weight, and when to hold.
-            </h2>
-            <p className="text-sm leading-relaxed text-[#777A73] sm:text-base">
-              FitFusion analyzes your logged sets, repetitions, and load history
-              to surface personal records and data-backed progressive overload
-              recommendations.
-            </p>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="rounded-xl border border-[#E8E9E3] bg-white p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#E8E9E3] pb-3">
-                <span className="text-xs font-medium text-[#171917]">
-                  Exercise Progression Insight
-                </span>
-                <Badge variant="accent">+2.5 kg ready</Badge>
-              </div>
-              <p className="text-sm text-[#171917]">
-                &ldquo;Your dumbbell shoulder press improved from{" "}
-                <span className="font-semibold tabular-nums">10 kg</span> to{" "}
-                <span className="font-semibold tabular-nums">12.5 kg</span>{" "}
-                across your last 3 sessions.&rdquo;
-              </p>
-              <div className="grid grid-cols-3 gap-3 pt-2 text-xs">
-                <div className="rounded-lg bg-[#F7F7F3] p-3">
-                  <p className="text-[#777A73]">Best Set</p>
-                  <p className="mt-1 font-heading font-semibold tabular-nums">
-                    12.5 kg × 10
-                  </p>
-                </div>
-                <div className="rounded-lg bg-[#F7F7F3] p-3">
-                  <p className="text-[#777A73]">Total Volume</p>
-                  <p className="mt-1 font-heading font-semibold tabular-nums">
-                    1,480 kg
-                  </p>
-                </div>
-                <div className="rounded-lg bg-[#F7F7F3] p-3">
-                  <p className="text-[#777A73]">Weekly Freq</p>
-                  <p className="mt-1 font-heading font-semibold tabular-nums">
-                    2× / week
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature 2: Signature Interactive Live Workout Experience (Dark Editorial Strip) */}
-      <section className="bg-[#171917] py-20 text-white sm:py-24">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D5F16A]">
-              02 · Live Workout Assistant
-            </p>
-            <h2 className="font-heading text-3xl font-semibold tracking-tight text-white">
-              Hands-free coaching during your set.
-            </h2>
-            <p className="text-sm leading-relaxed text-[#A7AAA2] sm:text-base">
-              Enter a distraction-free workout mode with optional spoken rep
-              counting, automatic rest countdowns, and on-device camera pose
-              tracking for supported movements like bicep curls and bodyweight
-              squats.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2 text-xs text-[#D4D6D0]">
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5">
-                <Mic className="h-3.5 w-3.5 text-[#D5F16A]" />
-                Browser speech synthesis
+          {/* Pill CTAs matching reference */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/register"
+              className="inline-flex h-11 items-center gap-3 rounded-full bg-[#171917] pl-5 pr-1.5 text-xs font-medium text-white transition-colors hover:bg-[#2b2d2b]"
+            >
+              <span>Start Your Journey</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#171917]">
+                <ArrowUpRight className="h-4 w-4" />
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5">
-                <Camera className="h-3.5 w-3.5 text-[#D5F16A]" />
-                On-device MediaPipe pose tracking
-              </span>
-            </div>
-          </div>
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-white/10 bg-[#212320] p-6 space-y-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-[#A7AAA2]">
-                  Set 2 of 4 · Dumbbell Bicep Curls
-                </span>
-                <span className="rounded-full bg-[#D5F16A] px-2.5 py-0.5 text-[11px] font-semibold text-[#171917]">
-                  Pose Active · 94%
-                </span>
-              </div>
-              <div className="flex items-baseline justify-between border-y border-white/10 py-6">
-                <div>
-                  <p className="text-xs text-[#A7AAA2]">Completed Reps</p>
-                  <p className="font-heading text-5xl font-semibold tabular-nums text-white">
-                    08 <span className="text-lg text-[#777A73]">/ 10</span>
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-[#A7AAA2]">Rest Timer</p>
-                  <p className="font-heading text-2xl font-semibold tabular-nums text-[#D5F16A]">
-                    00:60
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs text-[#A7AAA2]">
-                Voice cue: &ldquo;Great! Set completed. Rest for 60 seconds.&rdquo;
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature 3 & 4: Personalized Nutrition & Training Progression */}
-      <section className="border-b border-[#E8E9E3] bg-white py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl space-y-20 px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-            <div className="space-y-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-                03 · Personalized Nutrition
-              </p>
-              <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917]">
-                Macros and meals tailored to how you actually eat.
-              </h2>
-              <p className="text-sm leading-relaxed text-[#777A73] sm:text-base">
-                Track remaining daily calories, protein, carbs, and fats with
-                support for Indian vegetarian meals, regional cuisines, and
-                practical kitchen setups.
-              </p>
-              <ul className="space-y-2 pt-1 text-sm text-[#171917]">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#29C77A]" />
-                  Remaining macro calculations at a glance
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#29C77A]" />
-                  One-tap reusable meal logging
-                </li>
-              </ul>
-            </div>
-            <div className="rounded-xl border border-[#E8E9E3] bg-[#F7F7F3] p-5">
-              <div className="rounded-lg border border-[#E8E9E3] bg-white p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#171917]">
-                    Remaining Today
-                  </span>
-                  <span className="text-xs tabular-nums text-[#777A73]">
-                    650 kcal left
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-2.5 text-xs">
-                  <div className="rounded-md bg-[#F7F7F3] p-2.5">
-                    <p className="text-[#777A73]">Protein</p>
-                    <p className="mt-0.5 font-semibold tabular-nums">42g left</p>
-                  </div>
-                  <div className="rounded-md bg-[#F7F7F3] p-2.5">
-                    <p className="text-[#777A73]">Carbs</p>
-                    <p className="mt-0.5 font-semibold tabular-nums">75g left</p>
-                  </div>
-                  <div className="rounded-md bg-[#F7F7F3] p-2.5">
-                    <p className="text-[#777A73]">Fats</p>
-                    <p className="mt-0.5 font-semibold tabular-nums">18g left</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Feature 4 & 5: Training Progression + Recovery Insights */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-[#E8E9E3] bg-[#F7F7F3] p-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-                  04 · Training Progression
-                </p>
-                <TrendingUp className="h-4 w-4 text-[#171917]" />
-              </div>
-              <h3 className="font-heading text-xl font-semibold text-[#171917]">
-                Weight, measurements, and personal records.
-              </h3>
-              <p className="text-sm text-[#777A73]">
-                View clean historical trends across selectable date ranges with
-                automatic plateau detection.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[#E8E9E3] bg-[#F7F7F3] p-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-                  05 · Recovery Insights
-                </p>
-                <Activity className="h-4 w-4 text-[#171917]" />
-              </div>
-              <h3 className="font-heading text-xl font-semibold text-[#171917]">
-                Sleep, energy, and soreness check-ins.
-              </h3>
-              <p className="text-sm text-[#777A73]">
-                Log subjective recovery alongside training load to get clear
-                guidance on intensity vs. active rest.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature 6: Context-aware AI Coaching */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-              06 · Context-Aware AI Companion
-            </p>
-            <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917]">
-              Guidance grounded in your actual logs.
-            </h2>
-            <p className="text-sm leading-relaxed text-[#777A73] sm:text-base">
-              Before answering, FitFusion retrieves your training history,
-              exercise performance, nutrition logs, and recovery check-ins.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-            {[
-              "I only have 30 minutes today.",
-              "Why is my bench press progression stuck?",
-              "How much protein do I still need today?",
-              "Suggest a workout based on my previous session.",
-            ].map((prompt) => (
-              <div
-                key={prompt}
-                className="flex items-center justify-between rounded-xl border border-[#E8E9E3] bg-white p-4 text-xs font-medium text-[#171917]"
-              >
-                <span>&ldquo;{prompt}&rdquo;</span>
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#777A73]" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Program Library */}
-      <section
-        id="programs"
-        className="border-t border-[#E8E9E3] bg-white py-20 sm:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-                Program Library
-              </p>
-              <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917]">
-                Structured training for every phase.
-              </h2>
-            </div>
-            <Link href="/register">
-              <Button variant="outline" size="sm">
-                Start a program
-              </Button>
+            </Link>
+            <Link
+              href="/#features"
+              className="inline-flex h-11 items-center rounded-full border border-[#E8E9E3] bg-white px-6 text-xs font-medium text-[#171917] transition-colors hover:bg-[#F7F7F3]"
+            >
+              Explore Features
             </Link>
           </div>
+        </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {PROGRAMS_CATALOG.map((program) => (
+        {/* Angled 5-Card Photo Strip */}
+        <div className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {heroGallery.map((item, idx) => (
               <div
-                key={program.slug}
-                className="flex flex-col overflow-hidden rounded-xl border border-[#E8E9E3] bg-[#F7F7F3]/50"
+                key={idx}
+                className={`relative aspect-[4/4.4] overflow-hidden rounded-2xl border border-[#E8E9E3] bg-[#F7F7F3] shadow-sm transition-transform duration-300 hover:rotate-0 ${item.tilt} ${
+                  idx === 4 ? "hidden lg:block" : idx >= 2 ? "hidden sm:block" : ""
+                }`}
               >
-                <div className="relative aspect-[16/10] w-full bg-[#F0F1EC]">
-                  <Image
-                    src={program.image}
-                    alt={program.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <div className="flex items-center justify-between text-xs">
-                      <Badge variant="secondary">{program.difficulty}</Badge>
-                      <span className="text-[#777A73]">{program.duration}</span>
-                    </div>
-                    <h3 className="mt-3 font-heading text-base font-semibold text-[#171917]">
-                      {program.name}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#777A73]">
-                      {program.description}
-                    </p>
-                  </div>
-                  <div className="mt-4 border-t border-[#E8E9E3] pt-3">
-                    <Link
-                      href="/register"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171917] hover:underline"
-                    >
-                      Use Program
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  className="object-cover"
+                  priority={idx < 3}
+                />
+              </div>
+            ))}
+          </div>
+          <p className="mt-10 text-center text-xs italic text-[#777A73]">
+            One calm operating system for workouts, nutrition, recovery, and AI guidance.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2 — Why FitFusion (2-Column with 2x2 Numbered Grid) */}
+      <section className="border-t border-[#E8E9E3] bg-white py-20">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="font-heading text-2xl font-semibold tracking-tight text-[#171917] sm:text-3xl">
+              Why Athletes
+              <br />
+              Choose FitFusion
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+            {whyItems.map((item) => (
+              <div key={item.title} className="space-y-1.5">
+                <h3 className="font-heading text-sm font-semibold text-[#171917]">
+                  {item.num} {item.title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#777A73]">
+                  {item.desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="border-t border-[#E8E9E3] bg-[#F7F7F3] py-20 sm:py-24">
-        <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
-          <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917] sm:text-4xl">
-            Build habits that actually last.
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#777A73] sm:text-base">
-            Start with one structured workout, one daily nutrition target, and
-            clear feedback.
-          </p>
-          <div className="mt-7">
-            <Link href="/register">
-              <Button size="lg">
-                Start your journey
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+      {/* Section 3 — Built for Better Performance (Light Grey Showcase) */}
+      <section id="features" className="bg-[#F5F5F3] py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-6">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#777A73]">
+                Built for Better Performance
+              </p>
+              <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#777A73]">
+                Intelligent workout tracking, live voice coaching, and on-device
+                pose rep counting—designed to stay out of your way.
+              </p>
+            </div>
+            <div className="md:text-right">
+              <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917]">
+                Training Tools
+                <br />
+                That Work Hard.
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E8E9E3] bg-white p-3 lg:col-span-5">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F0F1EC]">
+                <Image
+                  src="/images/workout.png"
+                  alt="Live workout tracking"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div className="mt-3 flex items-center justify-between px-2 pb-1">
+                <div>
+                  <p className="text-xs font-semibold text-[#171917]">
+                    Live Workout Assistant
+                  </p>
+                  <p className="text-[11px] text-[#777A73]">
+                    Voice cues + local MediaPipe rep counter
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#EEF6D0] px-2.5 py-0.5 text-[11px] font-medium text-[#171917]">
+                  Active
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-7">
+              <div className="space-y-2.5">
+                <h3 className="font-heading text-xl font-semibold text-[#171917]">
+                  Build Strength
+                </h3>
+                <p className="text-xs leading-relaxed text-[#777A73]">
+                  Track sets, reps, and load progression across every session.
+                  FitFusion surfaces personal records and progressive overload
+                  cues only when your logged history supports them.
+                </p>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-[#171917] hover:underline"
+                >
+                  Read More <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="font-heading text-xl font-semibold text-[#171917]">
+                  Boost Consistency
+                </h3>
+                <p className="text-xs leading-relaxed text-[#777A73]">
+                  Pair daily macro targets with sleep and soreness check-ins so
+                  you know when to push intensity and when to prioritize
+                  recovery.
+                </p>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-[#171917] hover:underline"
+                >
+                  Read More <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4 — Clean Tracking. Proven Purpose. (Callout Diagram Layout) */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#777A73]">
+              What Goes Inside Matters
+            </p>
+            <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#171917]">
+              Clean Data.
+              <br />
+              Proven Purpose.
+            </h2>
+            <p className="max-w-sm text-xs leading-relaxed text-[#777A73] sm:text-sm">
+              Every metric on your dashboard—calories, protein, recovery score,
+              and strength progression—comes directly from your logged training.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/register"
+                className="inline-flex h-10 items-center gap-3 rounded-full bg-[#171917] pl-5 pr-1.5 text-xs font-medium text-white transition-colors hover:bg-[#2b2d2b]"
+              >
+                <span>Explore Dashboard</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#171917]">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Center Product Visual with 4 Floating Callout Pills */}
+          <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-3 lg:col-span-7">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#E8E9E3] bg-white p-3.5 shadow-xs">
+                <p className="text-xs font-semibold text-[#171917]">
+                  Remaining Macros
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#777A73]">
+                  Live daily protein & calorie balance
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#E8E9E3] bg-white p-3.5 shadow-xs">
+                <p className="text-xs font-semibold text-[#171917]">
+                  No Fake Scores
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#777A73]">
+                  100% real user & workout history
+                </p>
+              </div>
+            </div>
+
+            <div className="relative mx-auto aspect-square w-44 overflow-hidden rounded-2xl border border-[#E8E9E3] bg-[#F5F5F3] sm:w-full">
+              <Image
+                src="/images/diet.png"
+                alt="FitFusion Nutrition & Tracking"
+                fill
+                className="object-cover"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#E8E9E3] bg-white p-3.5 shadow-xs">
+                <p className="text-xs font-semibold text-[#171917]">
+                  Local Pose AI
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#777A73]">
+                  On-device MediaPipe rep detection
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#E8E9E3] bg-white p-3.5 shadow-xs">
+                <p className="text-xs font-semibold text-[#171917]">
+                  Context AI Coach
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#777A73]">
+                  Reads your logs before advising
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5 — Program Library (Minimal Carousel-style Grid) */}
+      <section id="programs" className="border-t border-[#E8E9E3] bg-[#F5F5F3] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#777A73]">
+                Real Results. Real Routines.
+              </p>
+              <p className="mt-1.5 text-xs text-[#777A73]">
+                Choose a structured program and start tracking in one click.
+              </p>
+            </div>
+            <h2 className="font-heading text-2xl font-semibold tracking-tight text-[#171917] sm:text-3xl sm:text-right">
+              Programs Built for
+              <br />
+              People Who Train.
+            </h2>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {PROGRAMS_CATALOG.slice(0, 3).map((program) => (
+              <div
+                key={program.slug}
+                className="flex flex-col justify-between rounded-xl border border-[#E8E9E3] bg-white p-5"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-[11px] text-[#777A73]">
+                    <span className="font-semibold uppercase tracking-wider">
+                      {program.category}
+                    </span>
+                    <span>{program.duration}</span>
+                  </div>
+                  <h3 className="mt-3 font-heading text-base font-semibold text-[#171917]">
+                    {program.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#777A73]">
+                    {program.description}
+                  </p>
+                </div>
+                <div className="mt-5 flex items-center justify-between border-t border-[#E8E9E3] pt-3.5 text-xs">
+                  <span className="inline-flex items-center gap-1 text-[#777A73]">
+                    <Check className="h-3.5 w-3.5 text-[#29C77A]" />
+                    {program.difficulty}
+                  </span>
+                  <Link
+                    href="/register"
+                    className="font-medium text-[#171917] hover:underline"
+                  >
+                    Start →
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex items-center justify-center gap-3">
+            <Link
+              href="/programs"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8E9E3] bg-white text-[#171917] hover:bg-[#F0F1EC]"
+              aria-label="Previous programs"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/programs"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#171917] text-white hover:bg-[#2b2d2b]"
+              aria-label="View all programs"
+            >
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
