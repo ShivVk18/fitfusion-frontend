@@ -4,9 +4,11 @@ import { profileService } from "@/services/profile.service";
 import { dashboardService } from "@/services/dashboard.service";
 import { aiService } from "@/services/ai.service";
 import { ok, fail, ApiError } from "@/lib/api-response";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    checkRateLimit(req, "ai:chat", 20, 60_000);
     const authUser = await getAuthUser();
     if (!authUser) throw new ApiError(401, "Unauthorized");
     const body = await req.json();

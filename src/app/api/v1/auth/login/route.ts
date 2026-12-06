@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authService } from "@/services/auth.service";
 import { getCookieOptions } from "@/lib/auth";
 import { ok, fail, ApiError } from "@/lib/api-response";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const signInSchema = z.object({
   signInType: z.number().optional(),
@@ -13,6 +14,7 @@ const signInSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    checkRateLimit(req, "auth:login", 15, 60_000);
     const body = await req.json();
     const parsed = signInSchema.parse(body);
 
