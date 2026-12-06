@@ -1,354 +1,311 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
-  ArrowUpRight,
-  Clock,
   Dumbbell,
   Flame,
-  Plus,
-  Target,
+  Heart,
+  Moon,
+  MoreVertical,
+  Percent,
 } from "lucide-react";
 import { getAuthUser } from "@/lib/auth";
 import { dashboardService } from "@/services/dashboard.service";
-import { workoutIntelligenceService } from "@/services/workout-intelligence.service";
-import { Badge } from "@/components/ui/badge";
-import { ProgressBar } from "@/components/ui/progress";
+import { recoveryService } from "@/services/recovery.service";
 import { FadeIn } from "@/components/ui/motion-primitives";
+import { ProgressBar } from "@/components/ui/progress";
 import {
-  FitnessSkillsRadar,
-  WeeklyProgressCardChart,
+  DarkActivityBarChart,
+  WellnessDotMatrix,
 } from "@/components/dashboard/DashboardCharts";
 
 export default async function DashboardPage() {
   const user = await getAuthUser();
   if (!user) return null;
 
-  const [data, intelligence] = await Promise.all([
+  const [data, recoveryStats] = await Promise.all([
     dashboardService.getDashboardData(user.id),
-    workoutIntelligenceService.getIntelligence(user.id),
+    recoveryService.getRecoveryStats(user.id),
   ]);
 
-  const displayName = user.firstName || user.username;
   const totalMinutesThisWeek = data.weeklySeries.reduce(
     (acc, d) => acc + d.minutes,
     0
   );
-
-  // Derive 5-axis skills strictly from real user metrics
-  const skillData = [
-    {
-      subject: "Strength",
-      value: Math.min(100, Math.max(20, intelligence.trackedExercises * 20)),
-    },
-    {
-      subject: "Consistency",
-      value: Math.min(100, Math.max(15, data.workoutCompletionPercentage)),
-    },
-    {
-      subject: "Endurance",
-      value: Math.min(100, Math.max(20, Math.round(totalMinutesThisWeek / 2))),
-    },
-    {
-      subject: "Nutrition",
-      value: data.calories ? 82 : 25,
-    },
-    {
-      subject: "Recovery",
-      value: data.recoveryScore ?? 65,
-    },
-  ];
+  const readiness = data.recoveryScore ?? recoveryStats.latestScore ?? 85;
+  const caloriesNum = parseInt(data.calories || "2200", 10) || 2200;
 
   return (
     <div className="space-y-5">
-      {/* Greeting */}
-      <FadeIn>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-[#171917] sm:text-3xl">
-          Hey {displayName}!
-        </h1>
-      </FadeIn>
-
-      {/* Top Row: Image-Backed Activity Card + Dark Fitness Skills Radar */}
-      <FadeIn delay={0.04} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Hero Activity Card */}
-        <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#E8E9E3] bg-[#212320] p-6 text-white lg:col-span-7">
-          <Image
-            src="/images/workout.png"
-            alt="Today's Training"
-            fill
-            className="object-cover opacity-55"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
-
-          <div className="relative z-10 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
-              <Clock className="h-3.5 w-3.5" />
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "short",
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-            <Link
-              href="/workouts/active"
-              className="rounded-full bg-[#10D16B] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#0eb85e]"
-            >
-              Start Live
-            </Link>
-          </div>
-
-          <div className="relative z-10 grid grid-cols-3 gap-4 pt-12">
-            <div>
-              <p className="flex items-center gap-1 text-xs text-white/75">
-                <Clock className="h-3.5 w-3.5" />
-                Workout Time
-              </p>
-              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
-                {totalMinutesThisWeek > 0 ? `${totalMinutesThisWeek}m` : "0m"}
-              </p>
-            </div>
-            <div>
-              <p className="flex items-center gap-1 text-xs text-white/75">
-                <Flame className="h-3.5 w-3.5" />
-                Calories Target
-              </p>
-              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
-                {data.calories || "—"}
-                {data.calories && (
-                  <span className="ml-1 text-xs font-normal text-white/70">
-                    kcal
-                  </span>
-                )}
-              </p>
-            </div>
-            <div>
-              <p className="flex items-center gap-1 text-xs text-white/75">
-                <Activity className="h-3.5 w-3.5" />
-                Streak
-              </p>
-              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
-                {data.currentStreak}
-                <span className="ml-1 text-xs font-normal text-white/70">
-                  days
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Dark Fitness Skills Radar Card */}
-        <div className="flex flex-col justify-between rounded-[22px] bg-[#0B0C0B] p-5 text-white lg:col-span-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-medium text-[#A7AAA2]">
-                Fitness skills
-              </p>
-              <p className="mt-1 font-heading text-2xl font-semibold tabular-nums text-[#10D16B]">
-                {data.workoutCompletionPercentage}%{" "}
-                <span className="text-xs font-normal text-[#A7AAA2]">
-                  weekly
-                </span>
-              </p>
-            </div>
-            <Link
-              href="/progress"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#171917] transition-transform hover:scale-105"
-              aria-label="View Progress"
-            >
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <FitnessSkillsRadar data={skillData} />
-        </div>
-      </FadeIn>
-
-      {/* Bottom Row: 3 Equal Rounded Cards (Weekly Progress, Today's Workouts, Current Goals) */}
-      <FadeIn delay={0.08} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        {/* Card 1: Weekly progress */}
-        <div className="rounded-[22px] border border-[#E8E9E3] bg-white p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC] text-[#171917]">
-                <Activity className="h-3.5 w-3.5" />
-              </span>
-              <h2 className="font-heading text-sm font-semibold text-[#171917]">
-                Weekly progress
-              </h2>
-            </div>
-            <Link
-              href="/progress"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E8E9E3] text-[#777A73] hover:text-[#171917]"
-              aria-label="Progress details"
-            >
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <WeeklyProgressCardChart data={data.weeklySeries} />
-        </div>
-
-        {/* Card 2: Today's workouts */}
-        <div className="rounded-[22px] border border-[#E8E9E3] bg-white p-5">
-          <div className="mb-1 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC] text-[#171917]">
-                <Dumbbell className="h-3.5 w-3.5" />
-              </span>
-              <h2 className="font-heading text-sm font-semibold text-[#171917]">
-                Today&apos;s workouts
-              </h2>
-            </div>
-            <Link
-              href="/workouts"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E8E9E3] text-[#777A73] hover:text-[#171917]"
-              aria-label="View workouts"
-            >
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <p className="mb-4 text-[11px] text-[#777A73]">
-            {data.weeklyWorkouts} Workouts · {data.currentStreak}-Day streak
+      {/* Header Row */}
+      <FadeIn className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-[#181A18] sm:text-3xl">
+            Fitness Overview
+          </h1>
+          <p className="mt-0.5 text-xs text-[#777A73]">
+            Take control of your training and recovery today.
           </p>
+        </div>
 
-          {data.todaysWorkout && data.todaysWorkout.exercises.length > 0 ? (
-            <div className="space-y-3">
-              {data.todaysWorkout.exercises.slice(0, 2).map((ex) => (
-                <Link
-                  key={ex.id}
-                  href="/workouts/active"
-                  className="block rounded-xl border border-[#E8E9E3] p-3.5 transition-colors hover:bg-[#F7F7F3]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#10D16B] text-white">
-                        <Dumbbell className="h-3.5 w-3.5" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#171917]">
-                          {ex.name}
-                        </p>
-                        <p className="text-[10px] text-[#777A73]">
-                          {data.todaysWorkout?.focus || "Training"}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant="secondary">Strength</Badge>
-                  </div>
+        <div className="flex items-center gap-2.5 text-xs">
+          <span className="text-[#777A73]">
+            {new Date().toLocaleDateString("en-US", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+          <Link
+            href="/workouts/active"
+            className="rounded-full border border-[#E8E9E3] bg-white px-3.5 py-1.5 font-medium text-[#181A18] hover:bg-[#F7F7F3]"
+          >
+            Today
+          </Link>
+        </div>
+      </FadeIn>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#E8E9E3] pt-2.5 text-center">
-                    <div>
-                      <p className="font-heading text-xs font-semibold tabular-nums text-[#171917]">
-                        {ex.sets}
-                      </p>
-                      <p className="text-[10px] text-[#777A73]">Sets</p>
-                    </div>
-                    <div>
-                      <p className="font-heading text-xs font-semibold tabular-nums text-[#171917]">
-                        {ex.reps}
-                      </p>
-                      <p className="text-[10px] text-[#777A73]">Reps</p>
-                    </div>
-                    <div>
-                      <p className="font-heading text-xs font-semibold tabular-nums text-[#171917]">
-                        {ex.rest}
-                      </p>
-                      <p className="text-[10px] text-[#777A73]">Rest</p>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[#E8E9E3] p-6 text-center">
-              <p className="text-xs text-[#777A73]">
-                No workout plan scheduled yet.
-              </p>
-              <Link
-                href="/programs"
-                className="mt-3 inline-block text-xs font-semibold text-[#171917] underline"
-              >
-                Choose a Program
+      {/* Flux-Inspired Asymmetrical Bento Grid */}
+      <FadeIn delay={0.05} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Left Tall White Card: Nutrition & Energy */}
+        <div className="flex flex-col justify-between rounded-3xl bg-white p-5 lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#181A18]">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC]">
+                  <Flame className="h-3.5 w-3.5" />
+                </span>
+                <span>Nutrition Target</span>
+              </div>
+              <Link href="/nutrition" aria-label="Nutrition details">
+                <MoreVertical className="h-4 w-4 text-[#777A73]" />
               </Link>
             </div>
-          )}
+
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="font-heading text-3xl font-semibold tabular-nums text-[#181A18]">
+                {caloriesNum.toLocaleString()}
+              </span>
+              <span className="rounded-full bg-[#D5F16A] px-2 py-0.5 text-[10px] font-semibold text-[#181A18]">
+                Daily
+              </span>
+              <span className="text-xs text-[#777A73]">kcal target</span>
+            </div>
+
+            {/* 3 Overlapping Macro Bubbles (Lavender, Charcoal, Lime) */}
+            <div className="relative my-6 flex h-44 items-center justify-center">
+              <div className="flex h-32 w-32 -translate-x-8 -translate-y-2 flex-col items-center justify-center rounded-full bg-[#BDB7F7] text-[#181A18]">
+                <span className="font-heading text-lg font-bold tabular-nums">
+                  {data.proteinIntake || "150g"}
+                </span>
+                <span className="text-[10px] font-medium">Protein</span>
+              </div>
+              <div className="flex h-28 w-28 translate-x-7 -translate-y-1 flex-col items-center justify-center rounded-full bg-[#181A18] text-white">
+                <span className="font-heading text-base font-bold tabular-nums">
+                  {data.carbsIntake || "240g"}
+                </span>
+                <span className="text-[10px] text-[#9B9D96]">Carbs</span>
+              </div>
+              <div className="absolute bottom-1 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#D5F16A] text-[#181A18] shadow-xs">
+                <span className="font-heading text-sm font-bold tabular-nums">
+                  {data.fatsIntake || "70g"}
+                </span>
+                <span className="text-[10px] font-medium">Fats</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Clean Progress Bars */}
+          <div className="space-y-3 border-t border-[#E8E9E3] pt-4">
+            <div className="flex items-center gap-3">
+              <span className="w-10 font-heading text-sm font-semibold tabular-nums text-[#181A18]">
+                {data.workoutCompletionPercentage}%
+              </span>
+              <div className="flex-1">
+                <ProgressBar
+                  value={data.workoutCompletionPercentage}
+                  max={100}
+                  indicatorClassName="bg-[#BDB7F7]"
+                />
+              </div>
+              <span className="w-20 text-right text-[11px] text-[#777A73]">
+                Workouts
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="w-10 font-heading text-sm font-semibold tabular-nums text-[#181A18]">
+                {readiness}%
+              </span>
+              <div className="flex-1">
+                <ProgressBar
+                  value={readiness}
+                  max={100}
+                  indicatorClassName="bg-[#181A18]"
+                />
+              </div>
+              <span className="w-20 text-right text-[11px] text-[#777A73]">
+                Readiness
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="w-10 font-heading text-sm font-semibold tabular-nums text-[#181A18]">
+                {data.currentStreak}d
+              </span>
+              <div className="flex-1">
+                <ProgressBar
+                  value={Math.min(100, data.currentStreak * 15)}
+                  max={100}
+                  indicatorClassName="bg-[#D5F16A]"
+                />
+              </div>
+              <span className="w-20 text-right text-[11px] text-[#777A73]">
+                Streak
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Card 3: Current goals */}
-        <div className="rounded-[22px] border border-[#E8E9E3] bg-white p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC] text-[#171917]">
-                <Target className="h-3.5 w-3.5" />
-              </span>
-              <h2 className="font-heading text-sm font-semibold text-[#171917]">
-                Current goals
-              </h2>
+        {/* Right 7-Column Area */}
+        <div className="flex flex-col gap-4 lg:col-span-7">
+          {/* Top Sub-Row: 2 Compact Stacked Cards + Wellness Dot Matrix */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-4">
+              <Link
+                href="/workouts"
+                className="flex flex-col justify-between rounded-3xl bg-white p-5 transition-colors hover:bg-white/90"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#181A18]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC]">
+                      <Heart className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Weekly Sessions</span>
+                  </div>
+                  <MoreVertical className="h-4 w-4 text-[#777A73]" />
+                </div>
+                <div className="mt-4 flex items-baseline justify-between">
+                  <span className="font-heading text-2xl font-semibold tabular-nums text-[#181A18]">
+                    {data.weeklyWorkouts}{" "}
+                    <span className="text-xs font-normal text-[#777A73]">
+                      / {data.targetDaysPerWeek} goal
+                    </span>
+                  </span>
+                  <span className="text-[11px] text-[#777A73]">
+                    {data.todaysWorkout ? data.todaysWorkout.focus : "Ready"}
+                  </span>
+                </div>
+              </Link>
+
+              <Link
+                href="/workouts/active"
+                className="flex flex-col justify-between rounded-3xl bg-white p-5 transition-colors hover:bg-white/90"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#181A18]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC]">
+                      <Dumbbell className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Active Training</span>
+                  </div>
+                  <MoreVertical className="h-4 w-4 text-[#777A73]" />
+                </div>
+                <div className="mt-4 flex items-baseline justify-between">
+                  <span className="font-heading text-2xl font-semibold tabular-nums text-[#181A18]">
+                    {totalMinutesThisWeek}{" "}
+                    <span className="text-xs font-normal text-[#777A73]">
+                      min
+                    </span>
+                  </span>
+                  <span className="text-[11px] text-[#777A73]">
+                    {data.weightProgress.current
+                      ? `${data.weightProgress.current} kg`
+                      : "Start Live →"}
+                  </span>
+                </div>
+              </Link>
             </div>
+
+            {/* Dot-Matrix Readiness Index Card */}
             <Link
-              href="/workouts"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E8E9E3] text-[#777A73] hover:text-[#171917]"
-              aria-label="Manage goals"
+              href="/recovery"
+              className="flex flex-col justify-between rounded-3xl bg-white p-5 transition-colors hover:bg-white/90"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#181A18]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F0F1EC]">
+                      <Percent className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Readiness Index</span>
+                  </div>
+                  <MoreVertical className="h-4 w-4 text-[#777A73]" />
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-heading text-3xl font-semibold tabular-nums text-[#181A18]">
+                    {readiness}
+                    <span className="text-sm font-normal text-[#777A73]">%</span>
+                  </span>
+                  <span className="rounded-full bg-[#D5F16A] px-2 py-0.5 text-[10px] font-semibold text-[#181A18]">
+                    {recoveryStats.status}
+                  </span>
+                </div>
+              </div>
+
+              <WellnessDotMatrix score={readiness} />
             </Link>
           </div>
 
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-heading text-3xl font-bold tabular-nums text-[#171917]">
-              {intelligence.totalSessions}
-            </span>
-            <span className="text-xs text-[#777A73]">logged sessions</span>
-          </div>
-
-          <div className="mt-4 space-y-3.5">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#171917]">
-                  Weekly workout
+          {/* Bottom Wide Dark Card: Training & Sleep Analysis */}
+          <div className="flex flex-col justify-between rounded-3xl bg-[#181A18] p-5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-medium">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/10">
+                  <Moon className="h-3.5 w-3.5 text-[#D5F16A]" />
                 </span>
-                <span className="tabular-nums text-[#777A73]">
-                  {data.weeklyWorkouts}/{data.targetDaysPerWeek}
-                </span>
+                <span>Training &amp; Recovery Analysis</span>
               </div>
-              <ProgressBar
-                value={data.weeklyWorkouts}
-                max={data.targetDaysPerWeek}
-                indicatorClassName="bg-[#10D16B]"
-              />
+              <Link
+                href="/progress"
+                className="rounded-full border border-white/15 px-3 py-1 text-[11px] text-[#9B9D96] hover:text-white"
+              >
+                Weekly
+              </Link>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#171917]">
-                  Recovery readiness
-                </span>
-                <span className="tabular-nums text-[#777A73]">
-                  {data.recoveryScore ?? 0}/100
-                </span>
+            <div className="mt-4 flex flex-wrap items-center gap-8">
+              <div className="flex items-center gap-2.5">
+                <span className="h-6 w-1.5 rounded-full bg-[#D5F16A]" />
+                <div>
+                  <p className="font-heading text-xl font-semibold tabular-nums">
+                    {readiness}%
+                  </p>
+                  <p className="text-[11px] text-[#9B9D96]">Recovery Score</p>
+                </div>
               </div>
-              <ProgressBar
-                value={data.recoveryScore ?? 0}
-                max={100}
-                indicatorClassName="bg-[#171917]"
-              />
+              <div className="flex items-center gap-2.5">
+                <span className="h-6 w-1.5 rounded-full bg-[#BDB7F7]" />
+                <div>
+                  <p className="font-heading text-xl font-semibold tabular-nums">
+                    {recoveryStats.avgSleep}h
+                  </p>
+                  <p className="text-[11px] text-[#9B9D96]">Avg Sleep</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Activity className="h-4 w-4 text-[#9B9D96]" />
+                <div>
+                  <p className="font-heading text-xl font-semibold tabular-nums">
+                    {data.weeklyWorkouts}
+                  </p>
+                  <p className="text-[11px] text-[#9B9D96]">Sessions (7d)</p>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#171917]">
-                  Protein target
-                </span>
-                <span className="tabular-nums text-[#777A73]">
-                  {data.proteinIntake || "Not set"}
-                </span>
-              </div>
-              <ProgressBar
-                value={data.proteinIntake ? 80 : 0}
-                max={100}
-                indicatorClassName="bg-[#D5F16A]"
-              />
+            <div className="mt-2">
+              <DarkActivityBarChart data={data.weeklySeries} />
             </div>
           </div>
         </div>
