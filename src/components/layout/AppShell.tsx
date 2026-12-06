@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
+  BookOpen,
   Dumbbell,
   LayoutDashboard,
   LogOut,
@@ -13,6 +14,7 @@ import {
   TrendingUp,
   Utensils,
 } from "lucide-react";
+import { MotionConfig } from "motion/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/auth";
@@ -20,6 +22,7 @@ import type { AuthUser } from "@/lib/auth";
 const navItems = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "Workouts", href: "/workouts", icon: Dumbbell },
+  { label: "Programs", href: "/programs", icon: BookOpen },
   { label: "Nutrition", href: "/nutrition", icon: Utensils },
   { label: "Progress", href: "/progress", icon: TrendingUp },
   { label: "Recovery", href: "/recovery", icon: Activity },
@@ -65,7 +68,8 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F3] p-0 sm:p-3 lg:p-5">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen bg-[#F7F7F3] p-0 sm:p-3 lg:p-5">
       <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[1400px] overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-[#E8E8E5]">
         {/* Desktop Sidebar */}
         <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-[#E8E8E5] bg-white p-4 lg:flex">
@@ -214,5 +218,6 @@ export function AppShell({
         })}
       </nav>
     </div>
+    </MotionConfig>
   );
 }
