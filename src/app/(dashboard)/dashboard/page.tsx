@@ -2,10 +2,9 @@ import { getAuthUser } from "@/lib/auth";
 import { dashboardService } from "@/services/dashboard.service";
 import { workoutIntelligenceService } from "@/services/workout-intelligence.service";
 import { FadeIn } from "@/components/ui/motion-primitives";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { DailyFocus } from "@/components/dashboard/DailyFocus";
+import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { TodayWorkout } from "@/components/dashboard/TodayWorkout";
-import { TrainingStats } from "@/components/dashboard/TrainingStats";
+import { RecentActivity } from "@/components/dashboard/RecentActivity";
 import { NutritionOverview } from "@/components/dashboard/NutritionOverview";
 import { RecoveryOverview } from "@/components/dashboard/RecoveryOverview";
 import { BodyMetricsCard } from "@/components/dashboard/BodyMetricsCard";
@@ -14,7 +13,6 @@ import {
   IntelligencePanel,
   type IntelligenceInsight,
 } from "@/components/dashboard/IntelligencePanel";
-import { RecentActivity } from "@/components/dashboard/RecentActivity";
 
 export default async function DashboardPage() {
   const user = await getAuthUser();
@@ -37,48 +35,25 @@ export default async function DashboardPage() {
     ? `${lastLog.date} · ${lastLog.duration || "45 mins"} (${lastLog.exercises.length} exercises)`
     : null;
 
-  // "One thing to focus on today" derived strictly from user's real data
-  let dailyFocus = {
-    title: data.todaysWorkout
-      ? `Complete ${data.todaysWorkout.day}`
-      : "Start your first structured workout",
-    reason: data.todaysWorkout
-      ? `${data.todaysWorkout.exercises.length} exercises planned to keep your ${data.weeklyWorkouts}/${data.targetDaysPerWeek} weekly target on track.`
-      : "Pick a program or generate an AI split to establish your weekly rhythm.",
-    actionLabel: data.todaysWorkout ? "Start Workout" : "Browse Programs",
-    href: data.todaysWorkout ? "/workouts/active" : "/programs",
-  };
+  const statusMessage =
+    data.weeklyWorkouts >= data.targetDaysPerWeek
+      ? "You hit your weekly workout target. Focus on recovery and progression."
+      : data.weeklyWorkouts > 0
+        ? `You've completed ${data.weeklyWorkouts} of ${data.targetDaysPerWeek} sessions this week. Keep the momentum going.`
+        : "Your training week is open. Pick a session and build momentum today.";
 
-  if (data.recoveryScore !== null && data.recoveryScore < 55) {
-    dailyFocus = {
-      title: "Prioritize recovery and sleep consistency",
-      reason: `Your latest check-in shows a ${data.recoveryScore}/100 readiness score. Favor mobility and hydration today.`,
-      actionLabel: "Open Recovery",
-      href: "/recovery",
-    };
-  } else if (!data.calories) {
-    dailyFocus = {
-      title: "Set your daily calorie and protein target",
-      reason:
-        "You have no active nutrition target logged. Configure your macros to track daily intake.",
-      actionLabel: "Set Macros",
-      href: "/nutrition",
-    };
-  }
-
-  // Real data-derived FitFusion Intelligence insights
   const insights: IntelligenceInsight[] = [];
 
   if (data.weeklyWorkouts < data.targetDaysPerWeek) {
     const remaining = data.targetDaysPerWeek - data.weeklyWorkouts;
     insights.push({
-      message: `You have completed ${data.weeklyWorkouts} of ${data.targetDaysPerWeek} planned sessions this week (${remaining} remaining).`,
+      message: `You have ${remaining} session${remaining > 1 ? "s" : ""} left to hit your ${data.targetDaysPerWeek}-day weekly target.`,
       actionLabel: "Start a session",
       href: "/workouts/active",
     });
   } else {
     insights.push({
-      message: `Weekly training target met (${data.weeklyWorkouts}/${data.targetDaysPerWeek} sessions completed).`,
+      message: `Weekly target achieved (${data.weeklyWorkouts}/${data.targetDaysPerWeek} sessions).`,
       actionLabel: "Review volume",
       href: "/progress",
     });
@@ -114,33 +89,13 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Row 1: Mascot Hero + 4 Varied-Surface KPI Tiles */}
       <FadeIn>
-        <DashboardHeader name={displayName} dateLabel={dateLabel} />
-      </FadeIn>
-
-      <FadeIn delay={0.03}>
-        <DailyFocus {...dailyFocus} />
-      </FadeIn>
-
-      {/* Main Feature: Today's Training Editorial Split */}
-      <FadeIn delay={0.06}>
-        <TodayWorkout
-          planId={data.currentWorkoutPlan?.id || null}
-          planName={data.currentWorkoutPlan?.planName || null}
-          dayName={data.todaysWorkout?.day || null}
-          focus={data.todaysWorkout?.focus || null}
-          exerciseCount={data.todaysWorkout?.exercises.length || 0}
-          estimatedMinutes={
-            (data.todaysWorkout?.exercises.length || 4) * 10
-          }
-          exercises={data.todaysWorkout?.exercises || []}
-          lastSessionSummary={lastSessionSummary}
-        />
-      </FadeIn>
-
-      <FadeIn delay={0.09}>
-        <TrainingStats
+        <DashboardHero
+          name={displayName}
+          dateLabel={dateLabel}
+          statusMessage={statusMessage}
           weeklyWorkouts={data.weeklyWorkouts}
           targetDaysPerWeek={data.targetDaysPerWeek}
           streak={data.currentStreak}
@@ -149,8 +104,29 @@ export default async function DashboardPage() {
         />
       </FadeIn>
 
-      {/* Asymmetric Row: Nutrition Radial + Recovery + Body Metrics */}
-      <FadeIn delay={0.12} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* Row 2: Asymmetric Split — Today's Training Workflow (7) + Recent Activity (5) */}
+      <FadeIn delay={0.05} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <TodayWorkout
+            planId={data.currentWorkoutPlan?.id || null}
+            planName={data.currentWorkoutPlan?.planName || null}
+            dayName={data.todaysWorkout?.day || null}
+            focus={data.todaysWorkout?.focus || null}
+            exerciseCount={data.todaysWorkout?.exercises.length || 0}
+            estimatedMinutes={
+              (data.todaysWorkout?.exercises.length || 4) * 10
+            }
+            exercises={data.todaysWorkout?.exercises || []}
+            lastSessionSummary={lastSessionSummary}
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <RecentActivity logs={data.recentLogs} />
+        </div>
+      </FadeIn>
+
+      {/* Row 3: Nutrition Radial + Recovery + Body Metrics */}
+      <FadeIn delay={0.1} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <NutritionOverview
           calories={data.calories}
           protein={data.proteinIntake}
@@ -167,8 +143,8 @@ export default async function DashboardPage() {
         />
       </FadeIn>
 
-      {/* Weekly / Monthly Training Analytics */}
-      <FadeIn delay={0.15}>
+      {/* Row 4: Smooth Spline AreaChart */}
+      <FadeIn delay={0.14}>
         <WeeklyActivityChart
           weeklySeries={data.weeklySeries}
           monthlySeries={data.monthlySeries}
@@ -176,14 +152,9 @@ export default async function DashboardPage() {
         />
       </FadeIn>
 
-      {/* FitFusion Intelligence */}
+      {/* Row 5: FitFusion Intelligence */}
       <FadeIn delay={0.18}>
         <IntelligencePanel insights={insights} />
-      </FadeIn>
-
-      {/* Recent Activity Timeline */}
-      <FadeIn delay={0.21}>
-        <RecentActivity logs={data.recentLogs} />
       </FadeIn>
     </div>
   );
