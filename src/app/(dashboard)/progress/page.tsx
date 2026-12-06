@@ -46,6 +46,7 @@ export default function ProgressPage() {
   } | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [range, setRange] = useState<"7d" | "30d" | "3m" | "6m" | "1y">("3m");
 
   const [form, setForm] = useState({
     weight: "",
@@ -126,11 +127,18 @@ export default function ProgressPage() {
     }
   }
 
-  const chartData = records.map((r) => ({
-    date: r.date,
-    weight: parseFloat(r.weight) || 0,
-    waist: parseFloat(r.waist || "0") || null,
-  }));
+  const rangeDays =
+    range === "7d" ? 7 : range === "30d" ? 30 : range === "3m" ? 90 : range === "6m" ? 180 : 365;
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - rangeDays);
+
+  const chartData = records
+    .filter((r) => new Date(r.date) >= cutoff)
+    .map((r) => ({
+      date: r.date,
+      weight: parseFloat(r.weight) || 0,
+      waist: parseFloat(r.waist || "0") || null,
+    }));
 
   return (
     <div className="space-y-6">
@@ -221,8 +229,24 @@ export default function ProgressPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Chart */}
         <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base">Weight History (kg)</CardTitle>
+            <div className="inline-flex rounded-lg border border-[#E8E9E3] bg-[#F7F7F3] p-0.5 text-[11px]">
+              {(["7d", "30d", "3m", "6m", "1y"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRange(r)}
+                  className={`rounded-md px-2 py-1 font-medium transition-colors cursor-pointer ${
+                    range === r
+                      ? "bg-white text-[#191A18]"
+                      : "text-[#777A73] hover:text-[#191A18]"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
           </CardHeader>
           <CardContent>
             {chartData.length < 1 ? (
