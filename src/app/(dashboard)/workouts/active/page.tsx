@@ -28,6 +28,7 @@ import {
   PoseRepTracker,
   type SupportedPoseExercise,
 } from "@/components/workouts/PoseRepTracker";
+import { VoiceRepCounter } from "@/components/workouts/VoiceRepCounter";
 
 interface ExerciseItem {
   name: string;
@@ -113,10 +114,33 @@ function ActiveWorkoutInner() {
   const handleRepIncrement = useCallback(() => {
     setCompletedReps((prev) => {
       const next = prev + 1;
-      speech.speak(String(next), true);
+      const remaining = targetRepsNum - next;
+      if (remaining > 0 && remaining <= 3) {
+        speech.speak(
+          `${next}. ${remaining} more repetition${remaining > 1 ? "s" : ""}.`,
+          true
+        );
+      } else {
+        speech.speak(String(next), true);
+      }
       return next;
     });
-  }, [speech]);
+  }, [speech, targetRepsNum]);
+
+  function handleSkipExercise() {
+    if (currentIdx < exercises.length - 1) {
+      const nextEx = exercises[currentIdx + 1];
+      setCurrentIdx((i) => i + 1);
+      setCurrentSet(1);
+      setCompletedReps(0);
+      setRestRunning(false);
+      setRestSeconds(parseInt(nextEx.rest, 10) || 60);
+      setPoseMode(inferPoseType(nextEx.name));
+      speech.speak(`Skipped. Next exercise: ${nextEx.name}.`);
+    } else {
+      handleFinishWorkout();
+    }
+  }
 
   function handleNextSetOrExercise() {
     const parsedRest = parseInt(currentExercise.rest, 10) || 60;
@@ -416,6 +440,17 @@ function ActiveWorkoutInner() {
           </div>
         </div>
 
+        {/* Voice Commands */}
+        <VoiceRepCounter
+          onCommand={(cmd) => {
+            if (cmd === "start") setSessionPaused(false);
+            else if (cmd === "pause") setSessionPaused(true);
+            else if (cmd === "next") handleNextSetOrExercise();
+            else if (cmd === "skip") handleSkipExercise();
+            else if (cmd === "rep") handleRepIncrement();
+          }}
+        />
+
         {/* MediaPipe Pose Rep Tracker */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
@@ -459,11 +494,21 @@ function ActiveWorkoutInner() {
             type="button"
             variant="outline"
             size="lg"
+            onClick={handleSkipExercise}
+            disabled={finishing}
+            className="border-white/20 bg-transparent text-white hover:bg-white/10"
+          >
+            Skip Exercise
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
             onClick={handleFinishWorkout}
             disabled={finishing}
             className="border-white/20 bg-transparent text-white hover:bg-white/10"
           >
-            Save & End Session
+            Save & End
           </Button>
         </div>
 

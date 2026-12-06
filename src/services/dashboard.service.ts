@@ -115,6 +115,7 @@ export const dashboardService = {
 
     const recoveryScore =
       recoveryHistory.length > 0 ? recoveryHistory[0].recoveryScore : null;
+    const latestRecovery = recoveryHistory.length > 0 ? recoveryHistory[0] : null;
 
     let aiRecommendation =
       "Consistency is key. Keep tracking workouts and maintain proper post-exercise hydration.";
@@ -141,11 +142,63 @@ export const dashboardService = {
         (acc, l) => acc + (parseInt(l.duration || "0", 10) || 45),
         0
       );
+      const volume = dayLogs.reduce(
+        (acc, l) =>
+          acc +
+          l.exercises.reduce(
+            (eAcc, ex) =>
+              eAcc +
+              (parseInt(ex.sets, 10) || 1) *
+                (parseInt(ex.reps, 10) || 10) *
+                (parseFloat(ex.weight) || 0),
+            0
+          ),
+        0
+      );
       return {
         day: dayLabel,
         date: iso,
         sessions: dayLogs.length,
         minutes: mins,
+        volume: Math.round(volume),
+      };
+    });
+
+    // Build 4-week monthly series from actual workout logs
+    const monthlySeries = Array.from({ length: 4 }).map((_, weekIdx) => {
+      const end = new Date();
+      end.setDate(end.getDate() - (3 - weekIdx) * 7);
+      const start = new Date(end);
+      start.setDate(start.getDate() - 6);
+      const startIso = start.toISOString().split("T")[0];
+      const endIso = end.toISOString().split("T")[0];
+
+      const weekLogs = userWorkoutLogs.filter(
+        (l) => l.date >= startIso && l.date <= endIso
+      );
+      const mins = weekLogs.reduce(
+        (acc, l) => acc + (parseInt(l.duration || "0", 10) || 45),
+        0
+      );
+      const volume = weekLogs.reduce(
+        (acc, l) =>
+          acc +
+          l.exercises.reduce(
+            (eAcc, ex) =>
+              eAcc +
+              (parseInt(ex.sets, 10) || 1) *
+                (parseInt(ex.reps, 10) || 10) *
+                (parseFloat(ex.weight) || 0),
+            0
+          ),
+        0
+      );
+      return {
+        day: `Wk ${weekIdx + 1}`,
+        date: `${startIso}..${endIso}`,
+        sessions: weekLogs.length,
+        minutes: mins,
+        volume: Math.round(volume),
       };
     });
 
@@ -163,12 +216,15 @@ export const dashboardService = {
       },
       strengthProgress,
       recoveryScore,
+      latestRecovery,
       aiRecommendations: [aiRecommendation],
       calories: latestDiet?.calories || null,
       proteinIntake: latestDiet?.protein || null,
       carbsIntake: latestDiet?.carbs || null,
       fatsIntake: latestDiet?.fats || null,
+      latestDietDate: latestDiet?.date || null,
       weeklySeries,
+      monthlySeries,
       recentLogs: userWorkoutLogs.slice(0, 5),
     };
   },
