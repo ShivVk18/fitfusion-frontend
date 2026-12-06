@@ -15,10 +15,10 @@ interface ChatMessage {
 }
 
 const SUGGESTED_PROMPTS = [
-  "How should I adjust my training volume this week?",
-  "How much protein should I aim for based on my goal?",
-  "Give me a 10-minute mobility routine for tight hips.",
-  "Why might my bodyweight plateau and what should I check?",
+  "I only have 30 minutes today.",
+  "Why is my bench press progression stuck?",
+  "How much protein do I still need today?",
+  "Suggest a workout based on my previous session.",
 ];
 
 export default function AiCoachPage() {
