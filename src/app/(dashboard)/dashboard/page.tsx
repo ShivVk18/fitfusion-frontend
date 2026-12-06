@@ -3,16 +3,17 @@ import { dashboardService } from "@/services/dashboard.service";
 import { workoutIntelligenceService } from "@/services/workout-intelligence.service";
 import { FadeIn } from "@/components/ui/motion-primitives";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { DailyFocus } from "@/components/dashboard/DailyFocus";
 import { TodayWorkout } from "@/components/dashboard/TodayWorkout";
 import { TrainingStats } from "@/components/dashboard/TrainingStats";
 import { NutritionOverview } from "@/components/dashboard/NutritionOverview";
 import { RecoveryOverview } from "@/components/dashboard/RecoveryOverview";
+import { BodyMetricsCard } from "@/components/dashboard/BodyMetricsCard";
 import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
 import {
   IntelligencePanel,
   type IntelligenceInsight,
 } from "@/components/dashboard/IntelligencePanel";
-import { QuickActions } from "@/components/dashboard/QuickActions";
 
 export default async function DashboardPage() {
   const user = await getAuthUser();
@@ -35,7 +36,36 @@ export default async function DashboardPage() {
     ? `${lastLog.date} · ${lastLog.duration || "45 mins"} (${lastLog.exercises.length} exercises)`
     : null;
 
-  // Build real, data-derived FitFusion Intelligence insights
+  // "One thing to focus on today" derived strictly from user's real data
+  let dailyFocus = {
+    title: data.todaysWorkout
+      ? `Complete ${data.todaysWorkout.day}`
+      : "Start your first structured workout",
+    reason: data.todaysWorkout
+      ? `${data.todaysWorkout.exercises.length} exercises planned to keep your ${data.weeklyWorkouts}/${data.targetDaysPerWeek} weekly target on track.`
+      : "Pick a program or generate an AI split to establish your weekly rhythm.",
+    actionLabel: data.todaysWorkout ? "Start Workout" : "Browse Programs",
+    href: data.todaysWorkout ? "/workouts/active" : "/programs",
+  };
+
+  if (data.recoveryScore !== null && data.recoveryScore < 55) {
+    dailyFocus = {
+      title: "Prioritize recovery and sleep consistency",
+      reason: `Your latest check-in shows a ${data.recoveryScore}/100 readiness score. Favor mobility and hydration today.`,
+      actionLabel: "Open Recovery",
+      href: "/recovery",
+    };
+  } else if (!data.calories) {
+    dailyFocus = {
+      title: "Set your daily calorie and protein target",
+      reason:
+        "You have no active nutrition target logged. Configure your macros to track daily intake.",
+      actionLabel: "Set Macros",
+      href: "/nutrition",
+    };
+  }
+
+  // Real data-derived FitFusion Intelligence insights
   const insights: IntelligenceInsight[] = [];
 
   if (data.weeklyWorkouts < data.targetDaysPerWeek) {
@@ -61,23 +91,22 @@ export default async function DashboardPage() {
     });
   } else {
     insights.push({
-      message: `Current nutrition target is ${data.calories} kcal with ${data.proteinIntake || "0g"} protein.`,
-      actionLabel: "Log today's meals",
+      message: `Active nutrition target: ${data.calories} kcal with ${data.proteinIntake || "0g"} protein.`,
+      actionLabel: "Manage meals",
       href: "/nutrition",
     });
   }
 
   if (intelligence.exercises.length > 0) {
-    const top = intelligence.exercises[0];
     insights.push({
-      message: top.insight,
+      message: intelligence.exercises[0].insight,
       actionLabel: "View progression",
       href: "/workouts",
     });
   } else {
     insights.push({
       message:
-        "Log your working weights during sessions to unlock automatic personal records and overload cues.",
+        "Log working weights during sessions to unlock automatic personal records and overload cues.",
       actionLabel: "Open Live Workout",
       href: "/workouts/active",
     });
@@ -90,7 +119,7 @@ export default async function DashboardPage() {
       </FadeIn>
 
       <FadeIn delay={0.03}>
-        <QuickActions />
+        <DailyFocus {...dailyFocus} />
       </FadeIn>
 
       {/* Main Feature: Today's Training Editorial Split */}
@@ -119,8 +148,8 @@ export default async function DashboardPage() {
         />
       </FadeIn>
 
-      {/* Asymmetric Row: Nutrition + Recovery */}
-      <FadeIn delay={0.12} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      {/* Asymmetric Row: Nutrition Radial + Recovery + Body Metrics */}
+      <FadeIn delay={0.12} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <NutritionOverview
           calories={data.calories}
           protein={data.proteinIntake}
@@ -129,6 +158,12 @@ export default async function DashboardPage() {
           latestDate={data.latestDietDate}
         />
         <RecoveryOverview latestRecovery={data.latestRecovery} />
+        <BodyMetricsCard
+          currentWeight={data.weightProgress.current}
+          startWeight={data.weightProgress.start}
+          trend={data.weightProgress.trend}
+          history={data.weightProgress.history}
+        />
       </FadeIn>
 
       {/* Weekly / Monthly Training Analytics */}

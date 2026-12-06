@@ -213,6 +213,10 @@ export const dashboardService = {
         current: latestWeight,
         start: startingWeight,
         trend: weightTrend,
+        history: progressHistory.map((p) => ({
+          date: p.date,
+          weight: parseFloat(p.weight) || 0,
+        })),
       },
       strengthProgress,
       recoveryScore,

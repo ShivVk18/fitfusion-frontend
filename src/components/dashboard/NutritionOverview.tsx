@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MacroProgress } from "./MacroProgress";
+import { NutritionRadialChart } from "./NutritionRadialChart";
 
 interface NutritionOverviewProps {
   calories: string | null;
@@ -31,77 +32,49 @@ export function NutritionOverview({
   return (
     <Link
       href="/nutrition"
-      className="flex flex-col justify-between rounded-2xl border border-[#E8E9E3] bg-white p-5 transition-colors hover:border-[#171916]/25"
+      className="flex flex-col justify-between rounded-2xl border border-[#E8E9E3] bg-white p-5 transition-colors hover:border-[#191A18]/25"
     >
       <div>
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777A73]">
-            Daily Nutrition
+            Nutrition Overview
           </span>
           <ArrowUpRight className="h-4 w-4 text-[#777A73]" />
         </div>
 
         {hasNutrition ? (
-          <>
-            <div className="mt-3 flex items-baseline justify-between">
-              <div>
-                <p className="font-heading text-2xl font-semibold tabular-nums text-[#171916]">
-                  {targetKcal.toLocaleString()}{" "}
-                  <span className="text-xs font-normal text-[#777A73]">
-                    kcal target
-                  </span>
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#777A73]">
-                  {latestDate ? `Plan from ${latestDate}` : "Active daily target"}
-                </p>
-              </div>
-            </div>
+          <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row">
+            <NutritionRadialChart
+              proteinGrams={proteinNum}
+              carbsGrams={carbsNum}
+              fatsGrams={fatsNum}
+              calories={targetKcal}
+            />
 
-            {/* Segmented Macro Ratio Bar */}
-            {macroKcal > 0 && (
-              <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-[#F0F1EC]">
-                <div
-                  className="bg-[#171916]"
-                  style={{ width: `${proteinPct}%` }}
-                  title={`Protein ${proteinPct}%`}
-                />
-                <div
-                  className="bg-[#C8EF55]"
-                  style={{ width: `${carbsPct}%` }}
-                  title={`Carbs ${carbsPct}%`}
-                />
-                <div
-                  className="bg-[#9CA096]"
-                  style={{ width: `${fatsPct}%` }}
-                  title={`Fats ${fatsPct}%`}
-                />
-              </div>
-            )}
-
-            <div className="mt-5 space-y-3">
+            <div className="w-full flex-1 space-y-3">
               <MacroProgress
                 label="Protein"
-                valueLabel={`${protein || "0g"} (${proteinPct}%)`}
+                valueLabel={`${protein || "0g"} · ${proteinPct}%`}
                 percentage={proteinPct}
-                barColor="bg-[#171916]"
+                barColor="bg-[#191A18]"
               />
               <MacroProgress
                 label="Carbohydrates"
-                valueLabel={`${carbs || "0g"} (${carbsPct}%)`}
+                valueLabel={`${carbs || "0g"} · ${carbsPct}%`}
                 percentage={carbsPct}
-                barColor="bg-[#C8EF55]"
+                barColor="bg-[#D5F36A]"
               />
               <MacroProgress
                 label="Fats"
-                valueLabel={`${fats || "0g"} (${fatsPct}%)`}
+                valueLabel={`${fats || "0g"} · ${fatsPct}%`}
                 percentage={fatsPct}
-                barColor="bg-[#9CA096]"
+                barColor="bg-[#A3A79E]"
               />
             </div>
-          </>
+          </div>
         ) : (
           <div className="my-8 rounded-xl border border-dashed border-[#E8E9E3] p-5 text-center">
-            <p className="text-xs font-medium text-[#171916]">
+            <p className="text-xs font-medium text-[#191A18]">
               No nutrition plan logged yet
             </p>
             <p className="mt-1 text-[11px] text-[#777A73]">
@@ -112,7 +85,7 @@ export function NutritionOverview({
       </div>
 
       <p className="mt-4 border-t border-[#E8E9E3] pt-3 text-[11px] text-[#777A73]">
-        Click to log meals or generate an AI meal plan
+        {latestDate ? `Active plan (${latestDate}) · ` : ""}Click to manage meals
       </p>
     </Link>
   );
