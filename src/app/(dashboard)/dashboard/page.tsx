@@ -17,8 +17,6 @@ import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
 import { WeeklyChart } from "@/components/dashboard/WeeklyChart";
 
-export const dynamic = "force-dynamic";
-
 export default async function DashboardPage() {
   const user = await getAuthUser();
   if (!user) return null;
