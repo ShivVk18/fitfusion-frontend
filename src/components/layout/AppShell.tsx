@@ -7,6 +7,8 @@ import {
   Activity,
   Bell,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Dumbbell,
   LayoutDashboard,
   LogOut,
@@ -52,6 +54,7 @@ export function AppShell({
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
 
   const initials = `${user.firstName?.[0] || user.username[0] || "F"}${
     user.secondName?.[0] || ""
@@ -80,26 +83,49 @@ export function AppShell({
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen bg-[#F7F7F3] text-[#191A18]">
-        {/* Compact Light Editorial Sidebar */}
-        <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-[#E8E9E3] bg-white px-3.5 py-5 lg:flex">
+        {/* Compact Collapsible Light Editorial Sidebar */}
+        <aside
+          className={cn(
+            "hidden shrink-0 flex-col justify-between border-r border-[#E8E9E4] bg-white px-3 py-5 transition-[width] duration-200 lg:flex",
+            collapsed ? "w-[72px]" : "w-56"
+          )}
+        >
           <div>
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2.5 px-2.5 py-1 font-heading text-sm font-semibold tracking-tight text-[#191A18] focus:outline-none"
-            >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#191A18] text-[11px] font-bold text-[#D5F36A]">
-                F
-              </span>
-              <span>FitFusion</span>
-            </Link>
+            <div className="flex items-center justify-between px-1.5 py-1">
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2.5 font-heading text-sm font-semibold tracking-tight text-[#171916] focus:outline-none"
+              >
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#171916] text-[11px] font-bold text-[#D5F36A]">
+                  F
+                </span>
+                {!collapsed && <span>FitFusion</span>}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCollapsed((c) => !c)}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#858780] hover:bg-[#F7F7F3] hover:text-[#171916] cursor-pointer"
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                {collapsed ? (
+                  <ChevronRight className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
 
             <div className="mt-6">
               <Link
                 href="/workouts/active"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#191A18] px-3.5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#2a2c29]"
+                title="Start Live Workout"
+                className={cn(
+                  "flex w-full items-center justify-center gap-2 rounded-xl bg-[#171916] py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#2a2c29]",
+                  collapsed ? "px-2" : "px-3.5"
+                )}
               >
-                <Play className="h-3 w-3 text-[#D5F36A] fill-current" />
-                Start Live Workout
+                <Play className="h-3 w-3 shrink-0 text-[#D5F36A] fill-current" />
+                {!collapsed && <span>Start Live Workout</span>}
               </Link>
             </div>
 
@@ -114,11 +140,13 @@ export function AppShell({
                   <Link
                     key={item.href}
                     href={item.href}
+                    title={collapsed ? item.label : undefined}
                     className={cn(
                       "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors focus:outline-none",
+                      collapsed && "justify-center px-2",
                       active
-                        ? "bg-[#F0F1EB] text-[#191A18]"
-                        : "text-[#777A73] hover:bg-[#F7F7F3] hover:text-[#191A18]"
+                        ? "bg-[#F0F1EB] text-[#171916]"
+                        : "text-[#858780] hover:bg-[#F7F7F3] hover:text-[#171916]"
                     )}
                   >
                     {active && (
@@ -126,44 +154,56 @@ export function AppShell({
                     )}
                     <Icon
                       className={cn(
-                        "h-4 w-4",
-                        active ? "text-[#191A18]" : "text-[#777A73]"
+                        "h-4 w-4 shrink-0",
+                        active ? "text-[#171916]" : "text-[#858780]"
                       )}
                       strokeWidth={1.75}
                     />
-                    <span>{item.label}</span>
+                    {!collapsed && <span>{item.label}</span>}
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          <div className="space-y-2 border-t border-[#E8E9E3] pt-4">
+          <div className="space-y-2 border-t border-[#E8E9E4] pt-4">
             <Link
               href="/settings"
-              className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#F7F7F3]"
+              title={collapsed ? user.firstName || user.username : undefined}
+              className={cn(
+                "flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#F7F7F3]",
+                collapsed && "justify-center"
+              )}
             >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F0F1EB] text-[11px] font-semibold text-[#191A18]">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F0F1EB] text-[11px] font-semibold text-[#171916]">
                 {initials}
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-[#191A18]">
-                  {user.firstName || user.username}
-                </p>
-                <p className="truncate text-[10px] text-[#777A73]">
-                  {user.fitnessGoal || "General Fitness"}
-                </p>
-              </div>
+              {!collapsed && (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-[#171916]">
+                    {user.firstName || user.username}
+                  </p>
+                  <p className="truncate text-[10px] text-[#858780]">
+                    {user.fitnessGoal || "General Fitness"}
+                  </p>
+                </div>
+              )}
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#777A73] transition-colors hover:bg-[#F7F7F3] hover:text-[#191A18] cursor-pointer"
+              title={collapsed ? "Sign out" : undefined}
+              className={cn(
+                "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#858780] transition-colors hover:bg-[#F7F7F3] hover:text-[#171916] cursor-pointer",
+                collapsed && "justify-center"
+              )}
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>{loggingOut ? "Signing out..." : "Sign out"}</span>
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed && (
+                <span>{loggingOut ? "Signing out..." : "Sign out"}</span>
+              )}
             </button>
           </div>
         </aside>

@@ -206,19 +206,51 @@ function ActiveWorkoutInner() {
   }
 
   if (completed) {
+    const totalSetsDone = exercises.reduce(
+      (acc, ex) => acc + (parseInt(ex.sets, 10) || 3),
+      0
+    );
+    const estVolume = exercises.reduce((acc, ex) => {
+      const s = parseInt(ex.sets, 10) || 3;
+      const r = parseInt(ex.reps, 10) || 10;
+      const w = parseFloat(weightInput) || 0;
+      return acc + s * r * w;
+    }, 0);
+
     return (
       <div className="mx-auto max-w-lg py-12">
-        <div className="rounded-2xl border border-[#E8E9E3] bg-white p-8 text-center space-y-4">
+        <div className="rounded-2xl border border-[#E8E9E4] bg-white p-8 text-center space-y-5">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF6D0]">
-            <CheckCircle2 className="h-6 w-6 text-[#171917]" />
+            <CheckCircle2 className="h-6 w-6 text-[#171916]" />
           </div>
-          <h1 className="font-heading text-2xl font-semibold text-[#171917]">
-            Workout Complete
-          </h1>
-          <p className="text-sm text-[#777A73]">
-            {exercises.length} exercises completed in{" "}
-            {Math.max(1, Math.round(elapsedSeconds / 60))} minutes.
-          </p>
+          <div>
+            <h1 className="font-heading text-2xl font-semibold text-[#171916]">
+              Workout Complete
+            </h1>
+            <p className="mt-1 text-sm text-[#858780]">
+              Session saved to your training history.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-3 rounded-xl bg-[#F7F7F3] p-4 text-xs">
+            <div>
+              <p className="text-[#858780]">Duration</p>
+              <p className="mt-1 font-heading text-base font-semibold tabular-nums text-[#171916]">
+                {Math.max(1, Math.round(elapsedSeconds / 60))}m
+              </p>
+            </div>
+            <div>
+              <p className="text-[#858780]">Sets</p>
+              <p className="mt-1 font-heading text-base font-semibold tabular-nums text-[#171916]">
+                {totalSetsDone}
+              </p>
+            </div>
+            <div>
+              <p className="text-[#858780]">Est. Volume</p>
+              <p className="mt-1 font-heading text-base font-semibold tabular-nums text-[#171916]">
+                {Math.round(estVolume).toLocaleString()} kg
+              </p>
+            </div>
+          </div>
           <div className="flex justify-center gap-3 pt-2">
             <Button variant="outline" onClick={() => router.push("/workouts")}>
               View Workouts
@@ -309,22 +341,31 @@ function ActiveWorkoutInner() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="icon"
               onClick={() => setCompletedReps((r) => Math.max(0, r - 1))}
-              className="h-12 w-12 rounded-full border-white/20 bg-transparent text-white hover:bg-white/10"
-              aria-label="Decrease repetition"
+              className="h-11 w-11 rounded-full border-white/20 bg-transparent text-white hover:bg-white/10"
+              aria-label="Undo last repetition"
             >
-              <Minus className="h-5 w-5" />
+              <Minus className="h-4 w-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setCompletedReps(0)}
+              className="text-xs text-[#A7AAA2] hover:bg-white/10 hover:text-white"
+            >
+              Reset
             </Button>
             <Button
               type="button"
               variant="accent"
               onClick={handleRepIncrement}
-              className="h-12 rounded-full px-6 font-semibold"
+              className="h-11 rounded-full px-5 font-semibold"
             >
               <Plus className="h-4 w-4" />
               Count Rep
@@ -445,8 +486,10 @@ function ActiveWorkoutInner() {
           onCommand={(cmd) => {
             if (cmd === "start") setSessionPaused(false);
             else if (cmd === "pause") setSessionPaused(true);
+            else if (cmd === "rest") setRestRunning(true);
             else if (cmd === "next") handleNextSetOrExercise();
             else if (cmd === "skip") handleSkipExercise();
+            else if (cmd === "finish") handleFinishWorkout();
             else if (cmd === "rep") handleRepIncrement();
           }}
         />

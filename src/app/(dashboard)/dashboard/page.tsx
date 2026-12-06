@@ -14,6 +14,7 @@ import {
   IntelligencePanel,
   type IntelligenceInsight,
 } from "@/components/dashboard/IntelligencePanel";
+import { RecentActivity } from "@/components/dashboard/RecentActivity";
 
 export default async function DashboardPage() {
   const user = await getAuthUser();
@@ -178,6 +179,11 @@ export default async function DashboardPage() {
       {/* FitFusion Intelligence */}
       <FadeIn delay={0.18}>
         <IntelligencePanel insights={insights} />
+      </FadeIn>
+
+      {/* Recent Activity Timeline */}
+      <FadeIn delay={0.21}>
+        <RecentActivity logs={data.recentLogs} />
       </FadeIn>
     </div>
   );

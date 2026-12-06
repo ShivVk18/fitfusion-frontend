@@ -4,8 +4,17 @@ import React, { useEffect, useRef, useState } from "react";
 import { Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+export type VoiceCommandType =
+  | "start"
+  | "pause"
+  | "next"
+  | "rest"
+  | "skip"
+  | "finish"
+  | "rep";
+
 interface VoiceCommandProps {
-  onCommand: (cmd: "start" | "pause" | "next" | "skip" | "rep") => void;
+  onCommand: (cmd: VoiceCommandType) => void;
 }
 
 interface SpeechRecognitionInstance {
@@ -65,7 +74,11 @@ export function VoiceRepCounter({ onCommand }: VoiceCommandProps) {
       const transcript = event.results[idx][0].transcript.toLowerCase().trim();
       setLastHeard(transcript);
 
-      if (transcript.includes("start") || transcript.includes("resume")) {
+      if (transcript.includes("rest") || transcript.includes("timer")) {
+        onCommandRef.current("rest");
+      } else if (transcript.includes("finish") || transcript.includes("end workout")) {
+        onCommandRef.current("finish");
+      } else if (transcript.includes("start") || transcript.includes("resume")) {
         onCommandRef.current("start");
       } else if (transcript.includes("pause") || transcript.includes("stop")) {
         onCommandRef.current("pause");
@@ -78,13 +91,8 @@ export function VoiceRepCounter({ onCommand }: VoiceCommandProps) {
       }
     };
 
-    rec.onerror = () => {
-      setListening(false);
-    };
-
-    rec.onend = () => {
-      setListening(false);
-    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
 
     try {
       rec.start();
@@ -99,13 +107,20 @@ export function VoiceRepCounter({ onCommand }: VoiceCommandProps) {
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#212320] p-4 text-xs">
       <div className="flex items-center gap-2.5">
         <span
-          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${
+          className={`relative inline-flex h-8 w-8 items-center justify-center rounded-lg border ${
             listening
-              ? "border-[#C8EF55] bg-[#C8EF55]/15 text-[#C8EF55]"
+              ? "border-[#D5F36A] bg-[#D5F36A]/15 text-[#D5F36A]"
               : "border-white/15 text-[#A7AAA2]"
           }`}
         >
-          {listening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+          {listening && (
+            <span className="absolute -inset-1 animate-ping rounded-lg bg-[#D5F36A]/20" />
+          )}
+          {listening ? (
+            <Mic className="relative h-4 w-4" />
+          ) : (
+            <MicOff className="h-4 w-4" />
+          )}
         </span>
         <div>
           <p className="font-medium text-white">Voice Commands</p>
@@ -114,7 +129,7 @@ export function VoiceRepCounter({ onCommand }: VoiceCommandProps) {
               ? listening
                 ? lastHeard
                   ? `Heard: "${lastHeard}"`
-                  : 'Say "Start", "Pause", "Next set", or "Skip"'
+                  : 'Say "Start", "Count rep", "Next set", "Start rest timer", "Skip", or "Finish"'
                 : "Microphone permission requested only when enabled"
               : "Speech recognition unavailable in this browser"}
           </p>

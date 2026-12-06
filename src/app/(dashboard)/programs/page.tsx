@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { toast } from "sonner";
@@ -9,10 +9,23 @@ import { PROGRAMS_CATALOG, type ProgramTemplate } from "@/lib/programs-catalog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Select } from "@/components/ui/select";
 
 export default function DashboardProgramsPage() {
   const router = useRouter();
   const [adoptingSlug, setAdoptingSlug] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [levelFilter, setLevelFilter] = useState("All");
+
+  const filtered = useMemo(() => {
+    return PROGRAMS_CATALOG.filter((p) => {
+      const matchCat =
+        categoryFilter === "All" || p.category === categoryFilter;
+      const matchLvl =
+        levelFilter === "All" || p.difficulty === levelFilter;
+      return matchCat && matchLvl;
+    });
+  }, [categoryFilter, levelFilter]);
 
   async function handleAdopt(program: ProgramTemplate) {
     setAdoptingSlug(program.slug);
@@ -44,19 +57,50 @@ export default function DashboardProgramsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-[#171917]">
-          Program Library
-        </h1>
-        <p className="mt-1 text-sm text-[#777A73]">
-          Adopt a structured training program into your active workouts.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-[#171916]">
+            Program Library
+          </h1>
+          <p className="mt-1 text-sm text-[#858780]">
+            Filter by goal or experience level and adopt a structured split.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-36">
+            <Select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="Filter by goal"
+            >
+              <option value="All">All Goals</option>
+              <option value="Strength">Strength</option>
+              <option value="Hypertrophy">Hypertrophy</option>
+              <option value="Metabolic">Fat Loss</option>
+              <option value="Foundation">Beginner</option>
+              <option value="Mobility">Mobility</option>
+            </Select>
+          </div>
+          <div className="w-36">
+            <Select
+              value={levelFilter}
+              onChange={(e) => setLevelFilter(e.target.value)}
+              aria-label="Filter by level"
+            >
+              <option value="All">All Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="All Levels">Open</option>
+            </Select>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {PROGRAMS_CATALOG.map((program) => (
+        {filtered.map((program) => (
           <Card key={program.slug} className="flex flex-col overflow-hidden">
-            <div className="relative aspect-[16/10] w-full bg-[#F0F1EC]">
+            <div className="relative aspect-[16/10] w-full bg-[#F0F1EB]">
               <Image
                 src={program.image}
                 alt={program.name}
@@ -68,17 +112,17 @@ export default function DashboardProgramsPage() {
               <div>
                 <div className="flex items-center justify-between text-xs">
                   <Badge variant="secondary">{program.difficulty}</Badge>
-                  <span className="text-[#777A73]">{program.duration}</span>
+                  <span className="text-[#858780]">{program.duration}</span>
                 </div>
-                <h2 className="mt-3 font-heading text-base font-semibold text-[#171917]">
+                <h2 className="mt-3 font-heading text-base font-semibold text-[#171916]">
                   {program.name}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#777A73]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#858780]">
                   {program.description}
                 </p>
-                <p className="mt-3 text-[11px] text-[#777A73]">
-                  {program.days.length} template day{program.days.length > 1 ? "s" : ""} ·{" "}
-                  {program.splitType}
+                <p className="mt-3 text-[11px] text-[#858780]">
+                  {program.days.length} template day
+                  {program.days.length > 1 ? "s" : ""} · {program.splitType}
                 </p>
               </div>
               <Button
@@ -90,7 +134,7 @@ export default function DashboardProgramsPage() {
                 {adoptingSlug === program.slug ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Check className="h-3.5 w-3.5 text-[#D5F16A]" />
+                  <Check className="h-3.5 w-3.5 text-[#D5F36A]" />
                 )}
                 Add to My Workouts
               </Button>
