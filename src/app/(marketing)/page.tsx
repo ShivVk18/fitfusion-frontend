@@ -1,13 +1,16 @@
-import { Navbar } from "@/components/landing/Navbar";
-import { LandingSections } from "@/components/landing/LandingSections";
-import { Footer } from "@/components/landing/Footer";
+import type { Metadata } from "next";
+import { Hero } from "@/components/landing/Hero";
+import { Features, HowItWorks, WhyFree } from "@/components/landing/Sections";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <Navbar />
-      <LandingSections />
-      <Footer />
-    </div>
+    <main className="overflow-x-clip">
+      <Hero />
+      <Features />
+      <HowItWorks />
+      <WhyFree />
+    </main>
   );
 }

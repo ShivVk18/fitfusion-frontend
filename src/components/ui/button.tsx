@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-[image:var(--volt-gradient)] text-[#111]",
-        outline: "bg-card text-ink",
+        outline: "btn-outline bg-card text-ink",
         ink: "bg-[#111] text-[#F1F1EA]",
         ghost:
           "border-transparent bg-transparent text-ink shadow-none hover:border-edge hover:shadow-none!",

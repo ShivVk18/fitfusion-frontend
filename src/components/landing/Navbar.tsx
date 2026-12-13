@@ -1,94 +1,55 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Programs", href: "/#programs" },
-  { label: "Features", href: "/#features" },
-  { label: "About", href: "/about" },
+const LINKS = [
+  { href: "/#features", label: "Features" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#free", label: "Why free" },
 ];
 
 export function Navbar() {
-  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <div className="sticky top-0 z-40 w-full px-4 pt-4 sm:px-6">
-      <header className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-2xl border border-[#E8E9E3] bg-white/90 px-4 shadow-xs backdrop-blur-md sm:px-5">
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-heading text-sm font-bold tracking-tight text-[#171917]"
-        >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#171917] text-[11px] font-bold text-[#D5F16A]">
-            F
-          </span>
-          <span>FitFusion</span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
-          {navLinks.map((item) => (
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b-2 transition-colors duration-300",
+        scrolled ? "border-edge bg-bg/80 backdrop-blur-md" : "border-transparent"
+      )}
+    >
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Logo />
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {LINKS.map((link) => (
             <Link
-              key={item.href}
-              href={item.href}
-              className="text-xs font-medium text-[#777A73] transition-colors hover:text-[#171917]"
+              key={link.href}
+              href={link.href}
+              className="inline-flex min-h-11 items-center px-4 font-bold underline-offset-8 hover:underline"
             >
-              {item.label}
+              {link.label}
             </Link>
           ))}
         </nav>
-
-        <div className="hidden items-center gap-2 md:flex">
-          <Link href="/login">
-            <Button variant="ghost" size="sm" className="text-xs">
-              Login
-            </Button>
-          </Link>
-          <Link href="/register">
-            <Button size="sm" className="rounded-full px-4 text-xs">
-              Get Started
-            </Button>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link href="/dashboard" className={buttonVariants({ className: "px-4 sm:px-5" })}>
+            Open app
           </Link>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E9E3] text-[#171917] md:hidden"
-          aria-label="Toggle navigation menu"
-        >
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
-      </header>
-
-      {open && (
-        <div className="mx-auto mt-2 max-w-5xl rounded-2xl border border-[#E8E9E3] bg-white p-4 shadow-sm md:hidden">
-          <div className="flex flex-col gap-3">
-            {navLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="py-1.5 text-sm font-medium text-[#777A73] hover:text-[#171917]"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="mt-2 flex flex-col gap-2 border-t border-[#E8E9E3] pt-3">
-              <Link href="/login" onClick={() => setOpen(false)}>
-                <Button variant="outline" className="w-full rounded-full">
-                  Login
-                </Button>
-              </Link>
-              <Link href="/register" onClick={() => setOpen(false)}>
-                <Button className="w-full rounded-full">Get Started</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      </div>
+    </header>
   );
 }

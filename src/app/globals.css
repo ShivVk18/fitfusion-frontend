@@ -167,9 +167,10 @@
     gap: 8px;
     min-height: 48px;
     padding: 10px 20px;
-    border: 2px solid #111;
+    --btn-edge: #111;
+    border: 2px solid var(--btn-edge);
     border-radius: 12px;
-    box-shadow: 4px 4px 0 #111;
+    box-shadow: 4px 4px 0 var(--btn-edge);
     font-weight: 800;
     font-size: 15px;
     line-height: 1.2;
@@ -181,12 +182,16 @@
   @media (hover: hover) {
     .btn:hover:not(:disabled) {
       translate: -2px -2px;
-      box-shadow: 6px 6px 0 #111;
+      box-shadow: 6px 6px 0 var(--btn-edge);
     }
   }
   .btn:active:not(:disabled) {
     translate: 2px 2px;
-    box-shadow: 2px 2px 0 #111;
+    box-shadow: 2px 2px 0 var(--btn-edge);
+  }
+  /* A #111 outline would vanish on the dark background. */
+  .btn-outline {
+    --btn-edge: var(--edge);
   }
   .btn:disabled {
     opacity: 0.55;
