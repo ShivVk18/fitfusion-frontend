@@ -133,7 +133,7 @@ export function WorkoutsScreen({
 
       {tab === "plans" && (
         <div className="space-y-12">
-          <section className="grid gap-5 sm:grid-cols-2 bento:grid-cols-3">
+          <section className="grid gap-5 sm:grid-cols-2 wide:grid-cols-3">
             {plans.map((plan, i) => (
               <Card as="article" key={plan.id} tone={i === 0 ? "sky" : "card"} className="flex flex-col">
                 <p className="label">
@@ -356,7 +356,7 @@ function Library({
       {results.length === 0 ? (
         <p className="mt-8 text-muted">No exercise matches. Try fewer filters.</p>
       ) : (
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 bento:grid-cols-3">
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 wide:grid-cols-3">
           {results.map((ex) => (
             <Card as="li" key={ex.id} className="flex flex-col">
               <p className="label text-muted">

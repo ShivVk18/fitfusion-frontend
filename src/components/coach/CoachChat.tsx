@@ -71,7 +71,7 @@ export function CoachChat({ history, addOnSpend }: { history: ChatMessage[]; add
 
   return (
     <Card as="section" aria-label="Chat" className="flex h-[min(680px,calc(100dvh-19rem))] min-h-[420px] flex-col gap-5 hover:translate-none">
-      <div ref={list} tabIndex={0} role="log" aria-label="Messages" className="flex-1 space-y-4 overflow-y-auto">
+      <div ref={list} tabIndex={0} role="log" aria-label="Messages" className="relative flex-1 space-y-4 overflow-y-auto">
         {messages.length === 0 ? (
           <div>
             <p className="text-xl">Ask me anything about training or food.</p>

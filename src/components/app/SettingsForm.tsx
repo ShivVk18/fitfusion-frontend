@@ -89,7 +89,7 @@ export function SettingsForm({ initial }: { initial: ProfileForm }) {
           </Field>
         </div>
         <p className="mt-5">
-          <Link href="/programs" className="font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
+          <Link href="/programs" className="inline-flex min-h-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
             Change your gym equipment
           </Link>
         </p>

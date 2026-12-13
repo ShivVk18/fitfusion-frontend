@@ -1,5 +1,5 @@
 /* FitFusion service worker: offline page, app files, and the voice engine's runtime. */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `fitfusion-pages-${VERSION}`;
 const ASSETS = `fitfusion-assets-${VERSION}`;
 const OFFLINE = "/offline";

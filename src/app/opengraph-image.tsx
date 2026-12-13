@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { VOLT_GRADIENT, antonFont } from "@/lib/share-image";
+import { ImageLogo, SKY, urbanistFonts } from "@/lib/share-image";
 
-export const alt = "FitFusion. Eat mess. Lift heavy. Pay ₹0.";
+export const alt = "FitFusion. Train smarter on mess food. Pay nothing. Ever.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,33 +14,27 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: "0 80px",
-          background: "#E9E9E1",
-          color: "#111",
-          fontFamily: "Anton",
-          fontSize: 148,
-          lineHeight: 1.08,
+          justifyContent: "space-between",
+          padding: 72,
+          background: SKY,
+          color: "#0F1720",
+          fontFamily: "Urbanist",
+          fontWeight: 300,
         }}
       >
-        <div>EAT MESS.</div>
-        <div>LIFT HEAVY.</div>
-        <div
-          style={{
-            display: "flex",
-            alignSelf: "flex-start",
-            marginTop: 20,
-            padding: "4px 32px",
-            background: VOLT_GRADIENT,
-            border: "6px solid #111",
-            transform: "rotate(-2deg)",
-          }}
-        >
-          PAY ₹0.
+        <ImageLogo size={72} />
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 88, lineHeight: 1.1, letterSpacing: -3 }}>
+          <div>Train smarter on mess food.</div>
+          <div>Pay nothing. Ever.</div>
         </div>
-        <div style={{ position: "absolute", right: 80, bottom: 60, fontSize: 44 }}>FITFUSION</div>
+        <div style={{ display: "flex", gap: 16, fontSize: 30, fontWeight: 500 }}>
+          <div style={{ display: "flex", padding: "14px 30px", borderRadius: 99, background: "#D9F36B" }}>Free forever</div>
+          <div style={{ display: "flex", padding: "14px 30px", borderRadius: 99, background: "rgba(255,255,255,0.72)" }}>
+            Free AI fitness coach for hostel, PG and shared-flat life
+          </div>
+        </div>
       </div>
     ),
-    { ...size, fonts: [await antonFont()] }
+    { ...size, fonts: await urbanistFonts() }
   );
 }

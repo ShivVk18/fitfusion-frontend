@@ -90,7 +90,7 @@ export function WeightSection({ weights }: { weights: Array<{ date: string; weig
       <Card className="min-w-0 hover:translate-none">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <CardTitle>Your weight</CardTitle>
-          <Segmented label="Time range" options={RANGES} value={range} onChange={setRange} />
+          <Segmented label="Time range" options={RANGES} value={range} onChange={setRange} className="bg-chip" />
         </div>
         {points.length === 0 ? (
           <p className="grid h-64 place-items-center text-center text-muted">

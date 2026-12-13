@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ApiError, fail } from "@/lib/api-response";
 import { getAuthUser } from "@/lib/auth";
-import { VOLT_GRADIENT, antonFont, imageCard } from "@/lib/share-image";
+import { ImageLogo, SKY, urbanistFonts } from "@/lib/share-image";
 import { todayService, type TodayData } from "@/services/today.service";
 
 /** The signed-in user's streak card as a PNG. Only they can make it; sharing it is up to them. */
@@ -17,10 +17,12 @@ export async function GET() {
   const { streak, trainedDays, weeklyVolume, sessionsThisWeek } = today;
   const kilos = weeklyVolume.reduce((sum, d) => sum + d.kilos, 0);
   const stats = [
-    ["WORKOUTS THIS WEEK", String(sessionsThisWeek)],
-    ["KILOS LIFTED", kilos.toLocaleString("en-IN")],
+    ["workouts this week", String(sessionsThisWeek)],
+    ["kilos lifted this week", kilos.toLocaleString("en-IN")],
   ];
   const weeks = [0, 7, 14, 21].map((i) => trainedDays.slice(i, i + 7));
+
+  const card = { display: "flex", flexDirection: "column", borderRadius: 56, padding: 52 } as const;
 
   return new ImageResponse(
     (
@@ -31,35 +33,21 @@ export async function GET() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 72,
-          background: "#E9E9E1",
-          color: "#111",
-          fontFamily: "Anton",
+          padding: 64,
+          background: "#EEF3F6",
+          color: "#0F1720",
+          fontFamily: "Urbanist",
+          fontWeight: 500,
         }}
       >
-        <div style={{ display: "flex", fontSize: 52 }}>FITFUSION</div>
-        <div
-          style={{
-            ...imageCard,
-            flexDirection: "column",
-            padding: "12px 56px 36px",
-            background: VOLT_GRADIENT,
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 200, lineHeight: 1.2 }}>
-            {`${streak} ${streak === 1 ? "DAY" : "DAYS"}`}
+        <ImageLogo size={72} />
+        <div style={{ ...card, background: SKY }}>
+          <div style={{ display: "flex", fontSize: 260, fontWeight: 300, lineHeight: 1, letterSpacing: -10 }}>{streak}</div>
+          <div style={{ display: "flex", marginTop: 12, fontSize: 48 }}>
+            day training streak
           </div>
-          <div style={{ display: "flex", fontSize: 52 }}>TRAINING STREAK</div>
         </div>
-        <div
-          style={{
-            ...imageCard,
-            flexDirection: "column",
-            gap: 14,
-            padding: 40,
-            background: "#FFF",
-          }}
-        >
+        <div style={{ ...card, gap: 14, background: "#FFFFFF" }}>
           {weeks.map((week) => (
             <div key={week[0].date} style={{ display: "flex", gap: 14 }}>
               {week.map((day) => (
@@ -68,40 +56,30 @@ export async function GET() {
                   style={{
                     display: "flex",
                     flex: 1,
-                    height: 44,
-                    border: "4px solid #111",
-                    borderRadius: 12,
-                    background: day.trained ? "#C6F432" : "#FFF",
+                    height: 48,
+                    borderRadius: 18,
+                    background: day.trained ? "#8FA82C" : "#E1E8ED",
                   }}
                 />
               ))}
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 36 }}>
+        <div style={{ display: "flex", gap: 28 }}>
           {stats.map(([label, value]) => (
-            <div
-              key={label}
-              style={{
-                ...imageCard,
-                flex: 1,
-                flexDirection: "column",
-                padding: "20px 36px 28px",
-                background: "#FFF",
-              }}
-            >
-              <div style={{ display: "flex", fontSize: 72 }}>{value}</div>
-              <div style={{ display: "flex", fontSize: 30 }}>{label}</div>
+            <div key={label} style={{ ...card, flex: 1, padding: 44, background: "#FFFFFF" }}>
+              <div style={{ display: "flex", fontSize: 92, fontWeight: 300, lineHeight: 1, letterSpacing: -3 }}>{value}</div>
+              <div style={{ display: "flex", marginTop: 12, fontSize: 32, color: "#5B6872" }}>{label}</div>
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", fontSize: 40 }}>EAT MESS. LIFT HEAVY. PAY ₹0.</div>
+        <div style={{ display: "flex", fontSize: 36 }}>Train smarter on mess food. Pay nothing. Ever.</div>
       </div>
     ),
     {
       width: 1080,
       height: 1350,
-      fonts: [await antonFont()],
+      fonts: await urbanistFonts(),
       headers: { "Cache-Control": "private, no-store" },
     }
   );

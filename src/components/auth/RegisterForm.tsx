@@ -73,7 +73,7 @@ export function RegisterForm() {
       </form>
       <p className="mt-4">
         Already have one?{" "}
-        <Link href="/login" className="inline-flex min-h-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
+        <Link href="/login" className="inline-flex min-h-11 min-w-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
           Log in
         </Link>
       </p>

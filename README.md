@@ -21,6 +21,7 @@ npm run dev
 | `GEMINI_API_KEY` | Coach, meal plans and AI workouts |
 | `GEMINI_MODEL` | Optional. Defaults to `gemini-3.5-flash-lite` |
 | `NEXT_PUBLIC_APP_URL` | Your live URL. Needed at build time for share images and the sitemap |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Shows a Contact link in the footer |
 | `NEXT_PUBLIC_FEATURE_MENU_SCAN` | Keep `false`. Menu scan is not built yet |
 
 ## Check it
@@ -37,5 +38,5 @@ npm run build
 - `src/data`: mess dishes and protein prices. Values are estimates, so correct them here.
 - `src/lib`: meals, recovery, plateau, splits and timer rules, with tests in `lib.test.ts`.
 - `src/lib/voice`: the on-device voice. It runs Kokoro in a web worker and falls back to the browser's own voice.
-- `src/app/globals.css`: colours and design tokens for both themes.
+- `src/app/globals.css`: the Soft Air design tokens for both themes. Tailwind v4 has no `tailwind.config`; the `@theme` block here replaces it.
 - `public/sw.js`: offline support. It only runs in production builds.

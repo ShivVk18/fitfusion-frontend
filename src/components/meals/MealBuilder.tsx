@@ -52,6 +52,7 @@ export function MealBuilder({
             options={MEAL_SLOTS.map((s) => ({ id: s, label: s }))}
             value={slot}
             onChange={setSlot}
+            className="bg-chip"
           />
           <DishSearch
             preference={budget.preference ?? "nonveg"}
@@ -125,7 +126,9 @@ export function MealBuilder({
           <h2 className="text-lg">Today so far</h2>
           <p className="big mt-4 text-6xl">
             {totals.protein}
-            {target !== null && <span className="text-3xl text-muted"> / {target}</span>} g
+            <span className="text-3xl text-muted">
+              {target !== null && ` / ${target}`} g
+            </span>
           </p>
           {target !== null && (
             <SegmentedBar

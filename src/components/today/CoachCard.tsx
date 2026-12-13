@@ -36,7 +36,7 @@ export function CoachCard({
           Full chat
         </Link>
       </div>
-      <div role="log" tabIndex={0} aria-label="Last messages" className="max-h-56 flex-1 space-y-3 overflow-y-auto">
+      <div role="log" tabIndex={0} aria-label="Last messages" className="relative max-h-56 flex-1 space-y-3 overflow-y-auto">
         {messages.length === 0 ? (
           <p className="text-muted">
             English or Hinglish, both work. Try: &ldquo;Mess mein rajma hai, protein kaafi hai?&rdquo;
