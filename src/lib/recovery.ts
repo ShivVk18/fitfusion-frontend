@@ -1,18 +1,18 @@
 export type Verdict = "go" | "easy" | "rest";
 
-export const VERDICTS: Record<Verdict, { chip: string; title: string; advice: string }> = {
+export const VERDICTS: Record<Verdict, { status: string; title: string; advice: string }> = {
   go: {
-    chip: "Go · Train normal",
+    status: "train normally",
     title: "Go",
     advice: "You look fresh. Do your full workout and try to beat last time.",
   },
   easy: {
-    chip: "Take it easy",
+    status: "take it easy",
     title: "Take it easy",
     advice: "Train, but do one set less per exercise and keep the weight light.",
   },
   rest: {
-    chip: "Rest day",
+    status: "rest today",
     title: "Rest day",
     advice: "Skip the gym today. Walk a little, eat well and sleep early.",
   },

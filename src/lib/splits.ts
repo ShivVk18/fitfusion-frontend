@@ -189,3 +189,19 @@ export function buildSplits(available: EquipmentId[]): BuiltSplit[] {
     }),
   }));
 }
+
+/** "Day 1 - Push" reads as "Push day", "Day 2 - Full Body A" as "Full Body A". */
+export function dayTitle(day: string) {
+  const name = day.replace(/^day \d+\s*[-:]\s*/i, "").trim();
+  return /^(push|pull|legs?|upper|lower)( [a-z])?$/i.test(name) ? `${name.replace(/^legs$/i, "Leg")} day` : name;
+}
+
+/** Rough length: about 4 seconds a rep, plus rest, plus a minute to set up each exercise. */
+export function sessionMinutes(exercises: Array<{ sets: string; reps: string; rest: string }>) {
+  const seconds = exercises.reduce((sum, { sets, reps, rest }) => {
+    const top = Math.max(...(reps.match(/\d+/g) ?? ["10"]).map(Number));
+    const work = /\d\s*s/i.test(reps) ? top : top * 4;
+    return sum + 60 + (parseInt(sets, 10) || 3) * (work + (parseInt(rest, 10) || 60));
+  }, 0);
+  return Math.max(5, Math.round(seconds / 300) * 5);
+}

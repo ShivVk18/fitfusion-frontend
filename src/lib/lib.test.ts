@@ -6,7 +6,7 @@ import { isHinglish } from "./hinglish.ts";
 import { addToMeals, parseMeals, plateTotals, proteinTarget, removeFromMeals, toPlateItem } from "./meals.ts";
 import { findPlateaus } from "./plateau.ts";
 import { recoveryVerdict } from "./recovery.ts";
-import { buildSplits } from "./splits.ts";
+import { buildSplits, dayTitle, sessionMinutes } from "./splits.ts";
 import { DEFAULT_TIMER, buildPlan, cueAt, planLines, planSeconds, positionAt } from "./timer/plan.ts";
 
 test("dish ids are unique", () => {
@@ -148,4 +148,15 @@ test("protein target prefers the saved number", () => {
   assert.equal(proteinTarget("150g", "70"), 150);
   assert.equal(proteinTarget(null, "70"), 110);
   assert.equal(proteinTarget(null, null), null);
+});
+
+test("workout day names and lengths", () => {
+  assert.equal(dayTitle("Day 1 - Push"), "Push day");
+  assert.equal(dayTitle("Day 3 - Legs"), "Leg day");
+  assert.equal(dayTitle("Day 2 - Upper B"), "Upper B day");
+  assert.equal(dayTitle("Day 1 - Full Body A"), "Full Body A");
+  const bench = { sets: "4", reps: "8-10", rest: "90s" };
+  assert.equal(sessionMinutes([bench]), 10);
+  assert.ok(sessionMinutes(Array(5).fill(bench)) > 40);
+  assert.equal(sessionMinutes([{ sets: "", reps: "", rest: "" }]), 5);
 });

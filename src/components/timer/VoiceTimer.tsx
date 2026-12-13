@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pause, Play, RotateCcw, Settings2 } from "lucide-react";
+import { Pause, Play, RotateCcw, Settings2, Volume2 } from "lucide-react";
 import { useVoiceTimer } from "@/hooks/useVoiceTimer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { VoiceNotice, VoicePicker, VolumeControl } from "@/components/timer/VoiceSettings";
 import { formatClock, type CueFrequency, type TimerConfig, type TimerMode } from "@/lib/timer/plan";
 import { cn } from "@/lib/utils";
+import { VOICES } from "@/lib/voice/engine";
 
 const MODES: Array<{ id: TimerMode; label: string }> = [
   { id: "reps", label: "Reps" },
@@ -131,61 +132,79 @@ export function VoiceTimer({
         ? config.workSeconds
         : config.reps * config.secondsPerRep;
 
+  const modes = (
+    <div role="group" aria-label="Timer mode" className="flex flex-wrap gap-2">
+      {MODES.map((mode) => (
+        <button
+          key={mode.id}
+          type="button"
+          aria-pressed={config.mode === mode.id}
+          onClick={() => config.mode !== mode.id && timer.setConfig({ mode: mode.id })}
+          className={cn(
+            "min-h-11 rounded-full px-4.5 text-[15px]",
+            config.mode === mode.id ? "bg-ink text-bg" : "bg-chip hover:bg-line"
+          )}
+        >
+          {mode.label}
+        </button>
+      ))}
+    </div>
+  );
+  const voiceName = voice.state.status === "fallback"
+    ? "Device voice"
+    : VOICES.find((v) => v.id === voice.settings.voice)?.label.split(",")[0];
+
   return (
-    <Card as="section" tone="sky" aria-label="Voice timer" className={cn("flex flex-col gap-5", className)}>
-      <div role="group" aria-label="Timer mode" className="flex flex-wrap gap-2">
-        {MODES.map((mode) => (
-          <button
-            key={mode.id}
-            type="button"
-            aria-pressed={config.mode === mode.id}
-            onClick={() => config.mode !== mode.id && timer.setConfig({ mode: mode.id })}
-            className={cn(
-              "label min-h-11 rounded-tile border px-3.5",
-              config.mode === mode.id ? "bg-night text-white" : "hover:bg-white/50"
-            )}
-          >
-            {mode.label}
-          </button>
-        ))}
+    <Card
+      as="section"
+      aria-label="Voice timer"
+      className={cn("flex flex-col gap-5", settingsOpen && "hover:translate-none", className)}
+    >
+      {full && modes}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg">{heading}</h2>
+          <p className="num mt-1 text-muted">{status}</p>
+        </div>
+        <p className="pill shrink-0">
+          <Volume2 className="size-4" aria-hidden />
+          <span className="sr-only">Voice: </span>
+          {voice.settings.muted ? "Muted" : voiceName}
+        </p>
       </div>
 
-      <div className="@container flex flex-1 flex-col justify-center">
-        <h2 className="text-2xl">{heading}</h2>
-        <p className="label mt-2 normal-case">{status}</p>
+      <div className="flex flex-1 flex-col justify-center">
         <p
           role="timer"
           aria-label={`${formatClock(clock)} left`}
-          className={cn(
-            "num mt-1 leading-none font-semibold tracking-[-0.06em]",
-            full ? "text-[clamp(5rem,33cqw,13rem)]" : "text-[clamp(5rem,33cqw,10.5rem)]"
-          )}
+          className="big text-[92px] sm:text-[132px]"
         >
           {formatClock(clock)}
         </p>
-        <div aria-hidden className="mt-4 h-6 overflow-hidden rounded-lg border bg-white/40">
+        <div aria-hidden className="mt-5 h-1 overflow-hidden rounded-full bg-line">
           <div
-            className={cn("h-full bg-night", running && "transition-[width] duration-1000 ease-linear")}
+            className={cn("h-full rounded-full bg-ink", running && "transition-[width] duration-1000 ease-linear")}
             style={{ width: `${started ? filled * 100 : 0}%` }}
           />
         </div>
-        <p aria-live="polite" className="mt-4 min-h-12 rounded-tile bg-night px-4 py-3 font-semibold text-white">
-          {timer.line ? `${timer.line}.` : "Press start. I'll do the counting."}
+        <p aria-live="polite" className="mt-4 min-h-6 text-muted">
+          {timer.line ? `“${timer.line}.”` : "Press start. I'll do the counting."}
         </p>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button  className="min-w-32 flex-1" onClick={running ? timer.pause : timer.start}>
+        <Button variant="lime" className="min-w-32 flex-1" onClick={running ? timer.pause : timer.start}>
           {running ? <Pause aria-hidden /> : <Play aria-hidden />}
           {running ? "Pause" : done ? "Go again" : started ? "Resume" : "Start"}
         </Button>
-        <Button variant="outline" onClick={timer.reset} disabled={!started} className="max-sm:px-3.5">
+        <Button variant="outline" onClick={timer.reset} disabled={!started} className="border-transparent bg-chip max-sm:px-4.5">
           <RotateCcw aria-hidden /> <span className="max-sm:sr-only">Reset</span>
         </Button>
         {!full && (
           <Button
             variant="outline"
             size="icon"
+            className="size-[52px] border-transparent bg-chip"
             aria-label="Timer settings"
             aria-expanded={settingsOpen}
             onClick={() => setSettingsOpen((open) => !open)}
@@ -196,14 +215,9 @@ export function VoiceTimer({
       </div>
 
       <VoiceNotice voice={voice} />
-      {!settingsOpen && (
-        <div className="flex">
-          <VoicePicker voice={voice} />
-        </div>
-      )}
-
       {settingsOpen && (
         <div className="space-y-4 border-t border-line pt-5">
+          {!full && modes}
           <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
             {usesExercise && (
               <Field label="Exercise" className="col-span-2 sm:col-span-3">

@@ -9,13 +9,15 @@ import { cn } from "@/lib/utils";
 /** Type a few letters, pick a dish. Works with arrow keys and Enter. */
 export function DishSearch({
   preference,
+  initialQuery = "",
   onPick,
 }: {
+  initialQuery?: string;
   preference: FoodPreference;
   onPick: (dish: Dish) => void;
 }) {
   const listId = useId();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [active, setActive] = useState(0);
   const results = searchDishes(query, preference);
   const open = query.trim().length > 0;

@@ -137,6 +137,13 @@ export const todayService = {
           ),
         };
       }),
+      /** Kilos in the 7 days before `weeklyVolume`. */
+      lastWeekKilos: Math.round(
+        logs
+          .filter((l) => l.date >= istDay(13) && l.date < istDay(6))
+          .reduce((sum, l) => sum + volume(l.exercises), 0)
+      ),
+      lastWeighIn: weights.at(-1)?.date ?? null,
       sessionsThisWeek: logs.filter((l) => l.date >= istDay(6)).length,
       verdict: checkIn ? recoveryVerdict(checkIn) : null,
       proteinTarget: proteinTarget(target?.protein, latestWeight),

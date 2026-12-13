@@ -13,7 +13,9 @@ export function MealsScreen({
   target,
   addOnSpend,
   plan,
+  initialQuery,
 }: {
+  initialQuery: string;
   mealLog: MealLog | null;
   slot: MealSlot;
   target: number | null;
@@ -24,7 +26,7 @@ export function MealsScreen({
   const plate = useMealLog(mealLog);
   return (
     <div className="space-y-16">
-      <MealBuilder plate={plate} budget={budget} target={target} initialSlot={slot} />
+      <MealBuilder plate={plate} budget={budget} target={target} initialSlot={slot} initialQuery={initialQuery} />
       <BudgetPlanner budget={budget} />
       <PlanSection
         plan={plan}

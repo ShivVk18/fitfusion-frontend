@@ -27,7 +27,7 @@ export function PlateCard({
   const addOn = items.length > 0 && gap > 0 ? budget.suggest(gap, meals) : null;
 
   return (
-    <Card as="section" className="flex h-full flex-col">
+    <Card as="section" tone="sky" className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-3">
         <CardTitle>{slot === "Dinner" ? "Tonight's mess plate" : `Mess plate: ${slot}`}</CardTitle>
         <Link
@@ -37,26 +37,25 @@ export function PlateCard({
           {items.length > 0 ? "Edit" : "All meals"}
         </Link>
       </div>
-      <div className="my-4 border-t border-line" />
       {items.length === 0 ? (
-        <div className="flex flex-1 flex-col items-start justify-between gap-4">
+        <div className="mt-4 flex flex-1 flex-col items-start justify-between gap-6">
           <p className="text-muted">
             What is the mess serving? Add it and I&apos;ll count the protein and
             find the cheapest way to fill the gap.
           </p>
-          <Link href="/nutrition" className={buttonVariants({ variant: "outline" })}>
+          <Link href="/nutrition" className={buttonVariants()}>
             <Plus aria-hidden /> Add {slot.toLowerCase()}
           </Link>
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="mt-6 grid gap-3 sm:grid-cols-3">
           {items.map((item, i) => (
-            <li key={`${item.id}-${i}`} className="tile p-3">
-              <p className="leading-tight font-semibold">
+            <li key={`${item.id}-${i}`} className="tile flex items-baseline justify-between gap-3 p-4 sm:block">
+              <p className="leading-tight">
                 {item.name}
                 {item.qty > 1 && ` x${item.qty}`}
               </p>
-              <p className="num mt-1 text-sm">{item.protein}g</p>
+              <p className="num text-muted sm:mt-2">{item.protein} g</p>
             </li>
           ))}
           {addOn && (
@@ -70,14 +69,14 @@ export function PlateCard({
                     toPlateItem(addOn.source, addOn.source.serving, addOn.servings, addOn.source.price)
                   )
                 }
-                className="rounded-tile border bg-lime p-3 text-left text-night disabled:opacity-60"
+                className="min-h-11 rounded-tile bg-lime p-4 text-left text-night disabled:opacity-60"
               >
                 <span className="block leading-tight font-semibold">
                   + {addOn.source.name}
                   {addOn.servings > 1 && ` x${addOn.servings}`}
                 </span>
                 <span className="num mt-1 block text-sm font-semibold">
-                  {addOn.protein}g for ₹{addOn.cost}
+                  {addOn.protein} g for ₹{addOn.cost}
                 </span>
               </button>
             </li>

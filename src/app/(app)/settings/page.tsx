@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MoreLinks } from "@/components/app/MoreLinks";
 import { PageHeader } from "@/components/app/PageHeader";
 import { SettingsForm } from "@/components/app/SettingsForm";
 import { getAuthUser } from "@/lib/auth";
@@ -29,6 +30,7 @@ export default async function SettingsPage() {
           injuries: profile.injuries ?? "",
         }}
       />
+      <MoreLinks />
     </div>
   );
 }

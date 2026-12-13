@@ -1,128 +1,128 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
-  CalendarCheck,
+  Bell,
+  ChartNoAxesColumn,
+  CircleHelp,
   Dumbbell,
+  House,
   LogOut,
   MessageCircle,
   Settings,
-  TrendingUp,
   Utensils,
+  type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { api, errorText } from "@/lib/api-client";
+import { LogoMark } from "@/components/ui/logo";
+import { useLogOut } from "@/hooks/useLogOut";
 import { UserIdProvider } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { label: "Today", href: "/dashboard", icon: CalendarCheck, owns: ["/recovery", "/timer"] },
+interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  /** Other pages that light up this icon. */
+  owns?: string[];
+}
+
+const TABS: NavItem[] = [
+  { label: "Today", href: "/dashboard", icon: House, owns: ["/recovery", "/timer"] },
   { label: "Workouts", href: "/workouts", icon: Dumbbell, owns: ["/programs"] },
-  { label: "Meals", href: "/nutrition", icon: Utensils, owns: [] },
-  { label: "Coach", href: "/ai-coach", icon: MessageCircle, owns: [] },
-  { label: "Progress", href: "/progress", icon: TrendingUp, owns: [] },
+  { label: "Meals", href: "/nutrition", icon: Utensils },
+  { label: "Coach", href: "/ai-coach", icon: MessageCircle },
+  { label: "Progress", href: "/progress", icon: ChartNoAxesColumn },
 ];
 
-export function AppShell({ userId, children }: { userId: string; children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [leaving, setLeaving] = useState(false);
-  const isActive = (tab: (typeof TABS)[number]) =>
-    [tab.href, ...tab.owns].some((path) => pathname.startsWith(path));
+const MORE: NavItem[] = [
+  { label: "Reminders", href: "/reminders", icon: Bell },
+  { label: "Settings", href: "/settings", icon: Settings },
+];
 
-  async function logOut() {
-    setLeaving(true);
-    try {
-      await api("/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
-    } catch (error) {
-      toast.error(errorText(error));
-      setLeaving(false);
-    }
-  }
+const circle =
+  "grid size-11 shrink-0 place-items-center rounded-full transition-colors sm:size-[52px] [&_svg]:size-[22px]";
+const idle = "text-muted hover:bg-chip hover:text-ink";
+
+/** A rail on the left, which turns into a bar at the top at 900px and below. */
+export function AppShell({
+  userId,
+  initial,
+  children,
+}: {
+  userId: string;
+  /** First letter of the user's name. */
+  initial: string;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const { leaving, logOut } = useLogOut();
+
+  const item = ({ label, href, icon: Icon, owns = [] }: NavItem, className?: string) => {
+    const active = [href, ...owns].some((path) => pathname.startsWith(path));
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-label={label}
+        title={label}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          circle,
+          active
+            ? "bg-olive text-white shadow-[0_10px_24px_-8px_rgba(143,168,44,0.8),0_0_0_6px_rgba(143,168,44,0.18)]"
+            : idle,
+          className
+        )}
+      >
+        <Icon aria-hidden />
+      </Link>
+    );
+  };
 
   return (
     <UserIdProvider value={userId}>
-      <header className="sticky top-0 z-40 border-b-2 border-line bg-bg">
-        <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo href="/dashboard" />
-          <nav
-            aria-label="Main"
-            className="hidden rounded-[14px] border border-line bg-card p-1 bento:flex"
+      <div className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col gap-6 p-3 sm:p-5 bento:flex-row bento:gap-7">
+        <nav
+          aria-label="Main"
+          className="sticky top-3 z-40 flex items-center justify-between gap-1 rounded-[26px] bg-card p-2 sm:top-5 sm:px-4 bento:h-[calc(100dvh-40px)] bento:w-[84px] bento:shrink-0 bento:flex-col bento:justify-start bento:gap-2.5 bento:overflow-y-auto bento:rounded-[30px] bento:px-0 bento:py-5 max-bento:shadow-[0_20px_50px_-30px_rgba(15,23,32,0.35)]"
+        >
+          <Link
+            href="/dashboard"
+            aria-label="FitFusion, go to Today"
+            className="grid size-11 shrink-0 place-items-center bento:mb-3"
           >
-            {TABS.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={isActive(tab) ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-[10px] px-4 font-semibold",
-                  isActive(tab) ? "bg-ink text-bg" : "hover:bg-chip"
-                )}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-            <Link
-              href="/settings"
-              aria-label="Settings"
-              className={buttonVariants({ variant: "outline", size: "icon" })}
-            >
-              <Settings aria-hidden />
-            </Link>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Log out"
-              disabled={leaving}
-              onClick={logOut}
-            >
-              <LogOut aria-hidden />
-            </Button>
-          </div>
-        </div>
-      </header>
+            <LogoMark />
+          </Link>
+          {TABS.map((tab) => item(tab))}
+          <span aria-hidden className="my-1 hidden h-px w-9 shrink-0 bg-line bento:block" />
+          {MORE.map((tab) => item(tab, "max-bento:hidden"))}
+          <span className="hidden flex-1 bento:block" />
+          <button
+            type="button"
+            aria-label="Log out"
+            title="Log out"
+            disabled={leaving}
+            onClick={logOut}
+            className={cn(circle, idle, "max-bento:hidden")}
+          >
+            <LogOut aria-hidden />
+          </button>
+          <Link href="/#faq" aria-label="Help" title="Help" className={cn(circle, idle, "max-bento:hidden")}>
+            <CircleHelp aria-hidden />
+          </Link>
+          <Link
+            href="/settings"
+            aria-label="Your profile"
+            title="Your profile"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-lime text-lg font-semibold text-night uppercase"
+          >
+            {initial}
+          </Link>
+        </nav>
 
-      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-8 pb-32 sm:px-6 bento:pb-16">
-        {children}
-      </main>
-
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-line bg-card px-1 pb-[env(safe-area-inset-bottom)] bento:hidden"
-      >
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = isActive(tab);
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold"
-            >
-              <span
-                className={cn(
-                  "grid h-8 w-12 place-items-center rounded-[10px]",
-                  active && "bg-ink text-bg"
-                )}
-              >
-                <Icon className="size-5" aria-hidden />
-              </span>
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
+        <main className="min-w-0 flex-1 pb-12 max-bento:px-1 bento:pt-3">{children}</main>
+      </div>
     </UserIdProvider>
   );
 }

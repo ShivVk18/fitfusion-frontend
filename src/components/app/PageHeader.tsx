@@ -1,3 +1,5 @@
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+
 export function PageHeader({
   title,
   text,
@@ -9,12 +11,15 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+    <div className="mb-8 flex flex-wrap items-start justify-between gap-5">
       <div>
         <h1 className="text-[32px] sm:text-[40px]">{title}</h1>
-        {text && <p className="mt-3 max-w-[60ch] text-lg text-muted">{text}</p>}
+        {text && <p className="mt-2 max-w-[60ch] text-lg text-muted">{text}</p>}
       </div>
-      {children && <div className="flex flex-wrap gap-3">{children}</div>}
+      <div className="flex flex-wrap items-center gap-3">
+        {children}
+        <ThemeToggle />
+      </div>
     </div>
   );
 }

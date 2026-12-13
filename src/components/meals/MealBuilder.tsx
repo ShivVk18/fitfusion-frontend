@@ -17,7 +17,9 @@ export function MealBuilder({
   budget,
   target,
   initialSlot,
+  initialQuery,
 }: {
+  initialQuery: string;
   plate: ReturnType<typeof useMealLog>;
   budget: Budget;
   target: number | null;
@@ -53,6 +55,7 @@ export function MealBuilder({
           />
           <DishSearch
             preference={budget.preference ?? "nonveg"}
+            initialQuery={initialQuery}
             onPick={(dish) => void add(slot, toPlateItem(dish, dish.portion))}
           />
         </div>

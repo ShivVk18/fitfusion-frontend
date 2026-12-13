@@ -148,7 +148,7 @@ export function BudgetPlanner({ budget }: { budget: Budget }) {
                 </div>
                 <p className="big mt-4 text-4xl">
                   ₹{source.costPerGram.toFixed(2)}
-                  <span className="text-base"> per gram</span>
+                  <span className="text-base text-muted"> per gram</span>
                 </p>
                 <p className="mt-1 text-sm">
                   {source.serving} gives {source.protein}g

@@ -245,6 +245,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Units next to a big number. Letter spacing is inherited in px, so reset it. */
+  .big .text-muted {
+    margin-left: 0.12em;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
   .pill {
     display: inline-flex;
     align-items: center;

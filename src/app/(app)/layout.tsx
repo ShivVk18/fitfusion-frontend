@@ -12,5 +12,9 @@ export default async function AppLayout({
     redirect("/login");
   }
 
-  return <AppShell userId={user.id}>{children}</AppShell>;
+  return (
+    <AppShell userId={user.id} initial={(user.firstName || user.username).charAt(0)}>
+      {children}
+    </AppShell>
+  );
 }
