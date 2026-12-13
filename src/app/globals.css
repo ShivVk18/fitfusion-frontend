@@ -1,77 +1,287 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Scoreboard x Mess Ticket. Volt is the only accent; text on volt is always #111. */
 :root {
-  --background: #F7F7F3;
-  --background-secondary: #F0F1EB;
-  --surface: #FFFFFF;
-  --surface-muted: #F0F1EB;
+  --bg: #e9e9e1;
+  --card: #ffffff;
+  --ink: #111111;
+  --muted: #4a4a46;
+  --edge: #111111;
+  --soft: #dadad0;
+  --volt: #c6f432;
+  --volt-gradient: linear-gradient(135deg, #c6f432, #f0ff8a);
+  color-scheme: light;
+}
 
-  --foreground: #191A18;
-  --foreground-secondary: #777A73;
-  --muted: #777A73;
-
-  --border: #E8E9E3;
-
-  --primary: #191A18;
-  --primary-foreground: #FFFFFF;
-
-  --accent: #D5F36A;
-  --accent-hover: #C5E653;
-  --accent-soft: #EEF6D0;
-
-  --success: #35B879;
-  --warning: #E9A23B;
-  --danger: #E36B62;
-
-  --radius: 0.75rem;
+.dark {
+  --bg: #0d0d0c;
+  --card: #171716;
+  --ink: #f1f1ea;
+  --muted: #a9a9a0;
+  --edge: #3a3a36;
+  --soft: #222220;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-background-secondary: var(--background-secondary);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-foreground: var(--foreground);
-  --color-foreground-secondary: var(--foreground-secondary);
-  --color-muted-foreground: var(--muted);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-success: var(--success);
-  --color-danger: var(--danger);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-edge: var(--edge);
+  --color-soft: var(--soft);
+  --color-volt: var(--volt);
+
+  --radius-card: 18px;
+  --radius-tile: 12px;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --breakpoint-bento: 900px;
+
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-sticker: sticker 18s linear infinite;
+  --animate-rise: rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes sticker {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--volt);
+    color: #111;
+  }
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer components {
+  .card-hard {
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--edge);
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 var(--edge);
+    transition:
+      translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .card-hard:hover {
+      translate: -3px -3px;
+      box-shadow: 8px 8px 0 var(--edge);
+    }
+  }
+
+  a.card-hard:active,
+  button.card-hard:active {
+    translate: 2px 2px;
+    box-shadow: 2px 2px 0 var(--edge);
+  }
+
+  .card-dashed {
+    border: 2px dashed var(--muted);
+    border-radius: 18px;
+    color: var(--ink);
+  }
+
+  .tile {
+    background: var(--card);
+    border: 2px solid var(--edge);
+    border-radius: 12px;
+  }
+
+  /* Volt surfaces pin their own ink, and hand #111 outlines to everything inside. */
+  .surface-volt {
+    background: var(--volt-gradient);
+    --ink: #111111;
+    --muted: #33332f;
+    color: #111111;
+  }
+  .surface-volt > * {
+    --edge: #111111;
+    --card: #ffffff;
+    --soft: #dfe9ad;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 20px;
+    border: 2px solid #111;
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 #111;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      translate 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      translate: -2px -2px;
+      box-shadow: 6px 6px 0 #111;
+    }
+  }
+  .btn:active:not(:disabled) {
+    translate: 2px 2px;
+    box-shadow: 2px 2px 0 #111;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--edge);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .field::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 2px solid var(--edge);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .chip-volt {
+    background: var(--volt);
+    border-color: #111;
+    color: #111;
+  }
+
+  .perforation {
+    border-top: 2px dashed var(--edge);
+  }
+
+  .text-stroke {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--ink);
+  }
+
+  .band-black {
+    --ink: #f1f1ea;
+    --muted: #b8b8ae;
+    background: #111;
+    color: #f1f1ea;
+  }
 }
 
-h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Added to <html> by the theme toggle for the length of the switch only. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

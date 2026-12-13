@@ -1,85 +1,32 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-xl border border-[#E8E9E3] bg-white text-[#171917]",
-      className
-    )}
-    {...props}
-  />
-));
-Card.displayName = "Card";
+interface CardProps extends React.HTMLAttributes<HTMLElement> {
+  tone?: "card" | "volt" | "dashed";
+  as?: "div" | "section" | "article" | "li";
+}
 
-const CardHeader = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex flex-col space-y-1 p-5", className)}
-    {...props}
-  />
-));
-CardHeader.displayName = "CardHeader";
+/** `tone="volt"` is for one feature card per section; `dashed` is for things not built yet. */
+function Card({ className, tone = "card", as: Tag = "div", ...props }: CardProps) {
+  return (
+    <Tag
+      className={cn(
+        tone === "dashed" ? "card-dashed" : "card-hard",
+        tone === "volt" && "surface-volt",
+        "p-5 sm:p-6",
+        className
+      )}
+      {...props}
+    />
+  );
+}
 
-const CardTitle = React.forwardRef<
-  HTMLHeadingElement,
-  React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn(
-      "font-heading text-base font-semibold leading-tight tracking-tight text-[#171717]",
-      className
-    )}
-    {...props}
-  />
-));
-CardTitle.displayName = "CardTitle";
+function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+  return <h2 className={cn("text-2xl", className)} {...props} />;
+}
 
-const CardDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
-  <p
-    ref={ref}
-    className={cn("text-xs text-[#555555]", className)}
-    {...props}
-  />
-));
-CardDescription.displayName = "CardDescription";
+export { Card, CardTitle };
 
-const CardContent = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-5 pt-0", className)} {...props} />
-));
-CardContent.displayName = "CardContent";
-
-const CardFooter = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex items-center p-5 pt-0", className)}
-    {...props}
-  />
-));
-CardFooter.displayName = "CardFooter";
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardDescription,
-  CardContent,
-};
+/* LEGACY: removed once the old pages are gone. */
+const Pass = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => <div className={className} {...p} />;
+export { Pass as CardHeader, Pass as CardContent, Pass as CardDescription, Pass as CardFooter };

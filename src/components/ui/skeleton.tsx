@@ -1,13 +1,10 @@
 import { cn } from "@/lib/utils";
 
-function Skeleton({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function Skeleton({ className }: { className?: string }) {
   return (
     <div
-      className={cn("animate-pulse rounded-lg bg-[#F0F1EE]", className)}
-      {...props}
+      aria-hidden
+      className={cn("animate-pulse rounded-card border-2 border-edge bg-soft", className)}
     />
   );
 }

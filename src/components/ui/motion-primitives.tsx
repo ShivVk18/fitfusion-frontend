@@ -1,45 +1,123 @@
 "use client";
 
-import React from "react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
+import { cn } from "@/lib/utils";
 
-export function FadeIn({
+const EASE = [0.2, 0.7, 0.2, 1] as const;
+
+/** Fades a block up once, when it scrolls into view. `index` staggers siblings. */
+export function Rise({
   children,
-  delay = 0,
-  className = "",
+  index = 0,
+  className,
 }: {
   children: React.ReactNode;
-  delay?: number;
+  index?: number;
   className?: string;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay, ease: "easeOut" }}
+    <m.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.85, delay: index * 0.065, ease: EASE }}
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
-export function SpringNumber({
+/** Scoreboard progress: filled blocks instead of a thin bar. */
+export function SegmentedBar({
   value,
-  className = "",
+  max,
+  segments = 12,
+  label,
+  className,
 }: {
-  value: number | string;
+  value: number;
+  max: number;
+  segments?: number;
+  label: string;
   className?: string;
 }) {
+  const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  // Any progress at all should light at least one block.
+  const filled = ratio > 0 ? Math.max(1, Math.round(ratio * segments)) : 0;
   return (
-    <motion.span
-      key={String(value)}
-      initial={{ scale: 0.92, opacity: 0.7 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 320, damping: 22 }}
-      className={className}
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={Math.round(max)}
+      aria-valuenow={Math.round(Math.min(value, max))}
+      className={cn("flex h-5 gap-1", className)}
     >
-      {value}
-    </motion.span>
+      {Array.from({ length: segments }, (_, i) => (
+        <span
+          key={i}
+          className="relative flex-1 overflow-hidden rounded-[4px] border-2 border-edge bg-soft"
+        >
+          {i < filled && (
+            <m.span
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.12, delay: i * 0.04 }}
+              className="absolute inset-0 bg-volt"
+            />
+          )}
+        </span>
+      ))}
+    </div>
   );
 }
+
+/** Seven (or any number of) volt columns that grow from the floor on first view. */
+export function GrowBars({
+  bars,
+  unit,
+  className,
+}: {
+  bars: Array<{ label: string; value: number }>;
+  unit: string;
+  className?: string;
+}) {
+  const max = Math.max(1, ...bars.map((b) => b.value));
+  return (
+    <ul className={cn("flex h-40 items-end gap-2", className)}>
+      {bars.map((bar, i) => (
+        <li
+          key={`${bar.label}-${i}`}
+          className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5 text-center"
+        >
+          <span className="sr-only">
+            {bar.label}: {bar.value.toLocaleString("en-IN")} {unit}
+          </span>
+          <div aria-hidden className="flex min-h-0 flex-1 items-end">
+            {bar.value > 0 ? (
+              <m.div
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, delay: i * 0.05, ease: EASE }}
+                style={{ height: `${Math.max(8, (bar.value / max) * 100)}%` }}
+                className="w-full origin-bottom rounded-t-lg border-2 border-[#111] bg-volt"
+              />
+            ) : (
+              <div className="h-1.5 w-full rounded-full bg-soft" />
+            )}
+          </div>
+          <span aria-hidden className="label-mono text-muted">
+            {bar.label}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* LEGACY: removed once the old pages are gone. */
+export const FadeIn = ({ children, className }: { children: React.ReactNode; delay?: number; className?: string }) => <div className={className}>{children}</div>;
+export const SpringNumber = ({ value, className }: { value: number | string; className?: string }) => <span className={className}>{value}</span>;
