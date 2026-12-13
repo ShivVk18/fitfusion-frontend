@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/landing/Hero";
-import { Features, HowItWorks, WhyFree } from "@/components/landing/Sections";
+import { CoachPreview, Faq, Features, FreeBand, FreeStats, HowItWorks, Why } from "@/components/landing/Sections";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   return (
-    <main className="overflow-x-clip">
+    <main>
       <Hero />
+      <Why />
       <Features />
       <HowItWorks />
-      <WhyFree />
+      <FreeStats />
+      <CoachPreview />
+      <Faq />
+      <FreeBand />
     </main>
   );
 }

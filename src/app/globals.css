@@ -23,6 +23,8 @@
   --black: #0f1720;
   /* Keeps the black pill visible on dark backgrounds. */
   --black-edge: transparent;
+  /* A solid card on a sky panel, where --card turns to glass. */
+  --solid: #ffffff;
   --hover-shadow: 0 30px 60px -30px rgba(15, 23, 32, 0.25);
   color-scheme: light;
 }
@@ -40,6 +42,7 @@
   --glass: rgba(255, 255, 255, 0.1);
   --nav: rgba(20, 27, 34, 0.78);
   --black-edge: rgba(255, 255, 255, 0.16);
+  --solid: #141b22;
   --hover-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
@@ -62,6 +65,14 @@
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
   /* The four layouts: phone up to 640, tablet to 900, laptop to 1180, desktop. */
+  --animate-drift: drift 8s ease-in-out infinite;
+
+  @keyframes drift {
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
   --breakpoint-sm: 641px;
   --breakpoint-bento: 901px;
   --breakpoint-wide: 1181px;
@@ -100,6 +111,10 @@
   :focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
+  }
+
+  .lucide {
+    stroke-width: 1.8;
   }
 
   ::selection {

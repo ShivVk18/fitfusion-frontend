@@ -6,6 +6,9 @@ export const siteUrl = (
 ).replace(/\/$/, "");
 
 export const siteName = "FitFusion";
-export const siteTagline = "Free AI fitness coach for hostel and PG life";
+export const siteTagline = "Train smarter on mess food, for free";
 export const siteDescription =
-  "Turn your mess menu into a protein plan, get your reps counted out loud and eat well on a hostel budget. Free forever, no ads.";
+  "A free AI fitness coach for hostel, PG and shared-flat life. It plans your workouts, turns the mess menu into protein and counts your reps out loud.";
+
+/** Shown as "Contact" in the footer. The link stays hidden until this is set. */
+export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;

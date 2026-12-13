@@ -1,30 +1,18 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui/logo";
+import { contactEmail } from "@/lib/site";
 
-const LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/login", label: "Log in" },
-];
+const link = "inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t-2 border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Logo />
-        <nav aria-label="Footer" className="-mx-3 flex flex-wrap">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="inline-flex min-h-11 items-center px-3 font-semibold underline-offset-4 hover:underline"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+    <footer className="mx-auto mt-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 pb-8 text-[15px] text-muted sm:px-8">
+      <p>© {new Date().getFullYear()} FitFusion</p>
+      <nav aria-label="Footer" className="-mx-3 flex flex-wrap">
+        <Link href="/privacy" className={link}>Privacy</Link>
+        <Link href="/terms" className={link}>Terms</Link>
+        {contactEmail && <a href={`mailto:${contactEmail}`} className={link}>Contact</a>}
+        <Link href="/login" className={link}>Log in</Link>
+      </nav>
     </footer>
   );
 }

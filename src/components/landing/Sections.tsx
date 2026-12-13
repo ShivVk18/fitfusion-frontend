@@ -1,142 +1,251 @@
 import Link from "next/link";
-import {
-  Activity,
-  Camera,
-  Dumbbell,
-  IndianRupee,
-  MessageCircle,
-  Mic,
-  TrendingUp,
-  Utensils,
-} from "lucide-react";
+import { Camera, Mic, Utensils, Wallet } from "lucide-react";
+import { FaqList } from "@/components/landing/Faq";
+import { VoiceToggle } from "@/components/landing/VoiceToggle";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { ArrowDot, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Rise } from "@/components/ui/motion-primitives";
+import { CountUp, Rise } from "@/components/ui/motion-primitives";
 import { menuScanEnabled } from "@/lib/features";
-import { DISHES, cheapestAddOn, rankSources } from "@/lib/food";
+import { DIETS, DISHES, rankSources } from "@/lib/food";
+import { SPLITS } from "@/lib/splits";
 import { cn } from "@/lib/utils";
 
-const LUNCH = ["dal-tadka", "roti", "jeera-aloo", "curd"].map(
-  (id) => DISHES.find((d) => d.id === id)!
-);
-const ADD_ON = cheapestAddOn(25, { preference: "veg" })!;
-const LUNCH_TOTAL = LUNCH.reduce((sum, d) => sum + d.protein, 0);
-const CHEAPEST = rankSources().slice(0, 3);
+const wrap = "mx-auto w-full max-w-[1240px] px-5 py-16 sm:px-8 sm:py-24";
+const heading = "text-[34px] sm:text-[46px]";
 
-const heading = "text-5xl sm:text-6xl lg:text-7xl";
+export function Why() {
+  return (
+    <section className={cn(wrap, "grid gap-6 bento:grid-cols-[1fr_2.4fr]")}>
+      <p>
+        <Badge className="bg-card">Why FitFusion</Badge>
+      </p>
+      <Rise>
+        <h2 className="text-[26px] leading-[1.25] sm:text-[32px]">
+          Most fitness apps assume you cook your own food.{" "}
+          <span className="text-muted">
+            We built FitFusion for people who train hard but don&apos;t control
+            the kitchen: mess food, tight budgets and basic gyms.
+          </span>
+        </h2>
+      </Rise>
+    </section>
+  );
+}
+
+const MENU = ["Dal tadka", "Roti", "Jeera aloo", "Curd"].map((name) => DISHES.find((d) => d.name === name)!);
+const PRICED = rankSources().filter((s) => ["soya", "eggs", "paneer"].includes(s.id));
+const PRICIEST = Math.max(...PRICED.map((s) => s.costPerGram));
 
 export function Features() {
-  const small = [
-    {
-      icon: MessageCircle,
-      title: "AI coach",
-      text: "Ask in English or Hinglish. It answers from your own workouts, meals and recovery.",
-    },
-    {
-      icon: Dumbbell,
-      title: "Smart splits",
-      text: "Push Pull Legs, Upper Lower, Full Body or 5 x 5, built around what your gym has.",
-    },
-    {
-      icon: Activity,
-      title: "Recovery check-in",
-      text: "Four quick taps tell you to go, take it easy or rest.",
-    },
-    {
-      icon: TrendingUp,
-      title: "Plateau alerts",
-      text: "Stuck for two weeks? You get one clear thing to change.",
-    },
-  ];
-
   return (
-    <section id="features" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
-      <h2 className={heading}>Made for mess food and basic gyms</h2>
-      <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        <Rise className="md:col-span-2 md:row-span-2">
-          <Card as="article" tone="sky" className="flex h-full flex-col sm:p-8">
-            <div className="flex items-center gap-3">
-              <Utensils className="size-7" aria-hidden />
-              <h3 className="text-4xl sm:text-5xl">Mess meal builder</h3>
-            </div>
-            <p className="mt-4 max-w-[44ch] text-lg font-medium">
-              Pick what the mess served. We add up the protein and find the
-              cheapest thing that fills the gap.
+    <section id="features" aria-label="Features" className="mx-auto grid w-full max-w-[1240px] gap-5 px-5 sm:grid-cols-2 sm:px-8 wide:grid-cols-3">
+      <Rise>
+        <Card as="article" tone="night" className="flex h-full min-h-[420px] flex-col">
+          <Mic className="size-7" aria-hidden />
+          <h3 className="mt-6 text-[28px]">Voice rep timer</h3>
+          <p className="mt-3 text-muted">
+            A real voice counts your reps and your rest, so the phone can stay on
+            the floor.
+          </p>
+          <VoiceToggle />
+        </Card>
+      </Rise>
+      <Rise index={1}>
+        <Card as="article" tone="sky" className="flex h-full min-h-[420px] flex-col">
+          <Utensils className="size-7" aria-hidden />
+          <h3 className="mt-6 text-[28px]">Mess meal builder: Type today&apos;s menu. Get your plate.</h3>
+          <ul aria-label="Sample plate" className="mt-auto flex flex-wrap gap-2 pt-10">
+            {MENU.map((dish) => (
+              <li key={dish.id} className="pill pill-glass">
+                {dish.name} · {dish.protein} g
+              </li>
+            ))}
+            <li className="pill pill-lime">+ 2 boiled eggs · 12 g</li>
+          </ul>
+        </Card>
+      </Rise>
+      <Rise index={2}>
+        <Card as="article" className="flex h-full min-h-[420px] flex-col">
+          <Wallet className="size-7" aria-hidden />
+          <p className="big mt-6 text-7xl">₹0</p>
+          <h3 className="mt-4 text-[28px]">Budget protein planner</h3>
+          <p className="mt-2 text-muted">Cheapest protein first, at prices you can change.</p>
+          <ul className="mt-auto space-y-4 pt-8">
+            {PRICED.map((source) => (
+              <li key={source.id}>
+                <p className="num flex justify-between gap-3">
+                  {source.name} <span className="text-muted">₹{source.costPerGram.toFixed(1)}/g</span>
+                </p>
+                <div aria-hidden className="mt-2 h-2.5 rounded-full bg-line">
+                  <div
+                    className="h-full rounded-full bg-olive"
+                    style={{ width: `${(source.costPerGram / PRICIEST) * 100}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </Rise>
+    </section>
+  );
+}
+
+const PLAN_ROWS = [
+  ["Split", "Push · Pull · Legs"],
+  ["Protein", "120 g / day"],
+  ["Add-on budget", "₹45 / day"],
+];
+
+export function HowItWorks() {
+  const number = "big text-6xl";
+  const title = "mt-5 text-2xl";
+  return (
+    <section id="how" className={wrap}>
+      <p>
+        <Badge className="bg-card">How it works</Badge>
+      </p>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-5">
+        <h2 className={cn(heading, "max-w-[15ch]")}>From mess menu to plan in three steps.</h2>
+        <p className="max-w-[34ch] text-muted">It takes a few minutes once. After that, just show up and train.</p>
+      </div>
+      <ol className="mt-10 grid gap-5 sm:grid-cols-2 wide:grid-cols-3">
+        <li className="min-w-0">
+          <Rise className="h-full">
+            <Card className="flex h-full flex-col">
+              <p aria-hidden className={number}>01</p>
+              <h3 className={title}>Tell us your setup</h3>
+              <p className="mt-2 text-muted">Where you live, what you eat, what your gym has and what you can spend.</p>
+              <ul aria-label="Example answers" className="mt-auto flex flex-wrap gap-2 pt-8">
+                {["Hostel", "PG", "Home", "Eggetarian", "Basic gym", "₹3,000 / month"].map((answer) => (
+                  <li key={answer} className="pill">{answer}</li>
+                ))}
+              </ul>
+            </Card>
+          </Rise>
+        </li>
+        <li className="min-w-0">
+          <Rise index={1} className="h-full">
+            <Card tone="sky" className="flex h-full flex-col">
+              <p aria-hidden className={number}>02</p>
+              <h3 className={title}>Get your plan</h3>
+              <p className="mt-2 text-muted">A split your gym can handle and a protein target that starts from the mess.</p>
+              <dl aria-label="Example plan" className="mt-auto space-y-2 pt-8">
+                {PLAN_ROWS.map(([label, value]) => (
+                  <div key={label} className="tile flex flex-wrap justify-between gap-x-3 px-4 py-3">
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="num">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          </Rise>
+        </li>
+        <li className="min-w-0">
+          <Rise index={2} className="h-full">
+            <Card className="flex h-full flex-col">
+              <p aria-hidden className={number}>03</p>
+              <h3 className={title}>Train with your coach</h3>
+              <p className="mt-2 text-muted">Press start and listen. It counts, you lift, and every set is saved.</p>
+              <div className="tile mt-auto flex items-center justify-between gap-3 p-5">
+                <p className="big text-5xl">0:45</p>
+                <Badge variant="lime">Voice on</Badge>
+              </div>
+            </Card>
+          </Rise>
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+export function FreeStats() {
+  const stats = [
+    { value: 0, prefix: "₹", label: "per month" },
+    { value: DIETS.length, label: "diet types" },
+    { value: SPLITS.length, label: "split styles" },
+    { value: 2, label: "languages, English and Hinglish" },
+  ];
+  return (
+    <section className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+      <h2 className={heading}>What you get, for free</h2>
+      <dl className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 bento:grid-cols-2 wide:grid-cols-4">
+        {stats.map(({ value, prefix, label }) => (
+          <div key={label} className="flex flex-col-reverse justify-end border-t border-line pt-6">
+            <dt className="mt-3 text-muted">{label}</dt>
+            <dd className="big text-7xl sm:text-[88px]">
+              {prefix}
+              <CountUp value={value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+const CHECK_IN = [
+  { letter: "G", label: "Go", on: true },
+  { letter: "E", label: "Easy", on: false },
+  { letter: "R", label: "Rest", on: false },
+];
+
+export function CoachPreview() {
+  return (
+    <section id="coach" className={cn(wrap, "grid items-center gap-10 bento:grid-cols-2")}>
+      <div>
+        <Badge className="bg-card">AI coach</Badge>
+        <h2 className={cn(heading, "mt-6 max-w-[14ch]")}>A coach that reads your logs and speaks your language.</h2>
+        <p className="mt-5 max-w-[44ch] text-muted">
+          Ask in English or Hinglish. It answers from your own workouts, meals and
+          recovery. For pain or an injury it sends you to a doctor.
+        </p>
+        <Link href="/ai-coach" className={buttonVariants({ className: "mt-8 pr-2" })}>
+          Try the coach <ArrowDot up />
+        </Link>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Rise className="sm:col-span-2">
+          <Card as="article" aria-label="Example chat" className="space-y-3">
+            <p className="ml-auto w-fit max-w-[85%] rounded-[22px] rounded-br-md bg-ink px-4.5 py-3 text-bg">
+              Aaj mess mein sirf dal chawal hai, protein kaise pura karun?
             </p>
-            <ul className="mt-auto grid grid-cols-2 gap-3 pt-8" aria-label="Sample plate">
-              {LUNCH.map((dish) => (
-                <li key={dish.id} className="tile p-3.5">
-                  <p className="font-semibold">{dish.name}</p>
-                  <p className="num mt-1 text-sm">{dish.protein}g protein</p>
+            <p className="w-fit max-w-[85%] rounded-[22px] rounded-bl-md bg-chip px-4.5 py-3">
+              Dal ki do katori lo, aur 50 g soya chunks garam paani mein bhigo do.
+              Bas ₹10 mein 26 g protein aur.
+            </p>
+          </Card>
+        </Rise>
+        <Rise index={1}>
+          <Card as="article" className="h-full">
+            <h3 className="text-xl">Recovery check-in</h3>
+            <p className="mt-2 text-muted">Four taps, one clear answer.</p>
+            <ul className="mt-6 flex gap-4">
+              {CHECK_IN.map(({ letter, label, on }) => (
+                <li key={letter} className="text-center text-sm text-muted">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mb-2 grid size-13 place-items-center rounded-full text-lg",
+                      on ? "bg-lime text-night" : "bg-chip text-ink"
+                    )}
+                  >
+                    {letter}
+                  </span>
+                  {label}
                 </li>
               ))}
-              <li className="col-span-2 flex items-center justify-between gap-3 rounded-tile bg-night p-4 text-white">
-                <span className="font-semibold">
-                  + {ADD_ON.source.name}, {ADD_ON.source.serving}
-                </span>
-                <span className="num font-semibold whitespace-nowrap">
-                  {LUNCH_TOTAL}g → {LUNCH_TOTAL + ADD_ON.protein}g for ₹{ADD_ON.cost}
-                </span>
-              </li>
             </ul>
           </Card>
         </Rise>
-
-        <Rise index={1} className="md:col-span-2">
-          <Card as="article" className="flex h-full flex-col justify-between gap-6 sm:flex-row sm:items-center">
-            <div>
-              <Mic className="size-7" aria-hidden />
-              <h3 className="mt-4 text-3xl">Voice rep timer</h3>
-              <p className="mt-3 max-w-[36ch] text-muted">
-                A real voice counts your reps and rest, so your phone can stay on
-                the floor. It runs on your phone and works offline after the
-                first download.
-              </p>
-            </div>
-            <p aria-hidden className="num text-6xl font-semibold sm:text-7xl">
-              0:45
-            </p>
-          </Card>
-        </Rise>
-
-        <Rise index={2}>
-          <Card as="article" className="h-full">
-            <IndianRupee className="size-7" aria-hidden />
-            <h3 className="mt-4 text-3xl">Budget protein</h3>
-            <p className="mt-3 text-muted">Cheapest protein first, at prices you set.</p>
-            <ol className="mt-4 space-y-2">
-              {CHEAPEST.map((source) => (
-                <li key={source.id} className="flex justify-between gap-2 text-sm font-semibold">
-                  {source.name}
-                  <span className="num">₹{source.costPerGram.toFixed(2)}/g</span>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        </Rise>
-
-        {small.map(({ icon: Icon, title, text }, i) => (
-          <Rise key={title} index={i % 4}>
-            <Card as="article" className="h-full">
-              <Icon className="size-7" aria-hidden />
-              <h3 className="mt-4 text-3xl">{title}</h3>
-              <p className="mt-3 text-muted">{text}</p>
-            </Card>
-          </Rise>
-        ))}
-
         {!menuScanEnabled && (
-          <Rise index={3}>
-            <Card as="article" tone="dashed" className="h-full">
-              <div className="flex items-start justify-between gap-2">
-                <Camera className="size-7" aria-hidden />
-                <Badge variant="lime">Coming soon</Badge>
-              </div>
-              <h3 className="mt-4 text-3xl">Menu photo scan</h3>
-              <p className="mt-3 text-muted">
-                Click a photo of the mess menu and skip the typing.
-              </p>
+          <Rise index={2}>
+            <Card as="article" tone="dashed" className="flex h-full flex-col items-start">
+              <Camera className="size-7" aria-hidden />
+              <h3 className="mt-5 text-xl">Menu photo scan</h3>
+              <p className="mt-2 mb-5 text-muted">Click the mess menu, skip the typing.</p>
+              <Badge variant="lime" className="mt-auto">Coming soon</Badge>
             </Card>
           </Rise>
         )}
@@ -145,61 +254,32 @@ export function Features() {
   );
 }
 
-const STEPS = [
-  {
-    title: "Tell us your setup",
-    text: "Your goal, your gym's equipment, what you eat and how much you can spend.",
-  },
-  {
-    title: "Get your plan",
-    text: "A workout split that fits your gym and a protein plan that starts from the mess menu.",
-  },
-  {
-    title: "Train with your coach",
-    text: "Press start and listen. Log your sets, ask questions, see yourself improve.",
-  },
-];
-
-export function HowItWorks() {
+export function Faq() {
   return (
-    <section id="how" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
-      <h2 className={heading}>How it works</h2>
-      <ol className="mt-12 grid gap-5 md:grid-cols-3">
-        {STEPS.map((step, i) => (
-          <li key={step.title}>
-            <Rise index={i} className="h-full">
-              <Card tone={i === STEPS.length - 1 ? "sky" : "card"} className="h-full sm:p-8">
-                <p aria-hidden className="text-stroke text-8xl leading-none sm:text-9xl">
-                  0{i + 1}
-                </p>
-                <h3 className="mt-8 text-3xl">{step.title}</h3>
-                <p className={cn("mt-3", i < STEPS.length - 1 && "text-muted")}>{step.text}</p>
-              </Card>
-            </Rise>
-          </li>
-        ))}
-      </ol>
+    <section id="faq" className="mx-auto grid w-full max-w-[1240px] gap-10 px-5 sm:px-8 bento:grid-cols-[1fr_1.5fr]">
+      <div>
+        <h2 className={heading}>Questions, answered.</h2>
+        <Link href="/register" className={buttonVariants({ className: "mt-7" })}>
+          Start free
+        </Link>
+      </div>
+      <FaqList />
     </section>
   );
 }
 
-export function WhyFree() {
+export function FreeBand() {
   return (
-    <section id="free" className="band-black mt-12 py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="text-[clamp(4rem,15vw,11rem)]">
-          ₹0. <span className="text-lime">Forever.</span>
-        </h2>
-        <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <p className="max-w-[52ch] text-lg font-medium text-muted">
-            The voice and other heavy work run on your phone, not on our servers.
-            That keeps our costs tiny, so there is nothing to sell you. No plans,
-            no ads, no card.
-          </p>
-          <Link href="/register" className={buttonVariants({ className: "shrink-0" })}>
-            Start free →
-          </Link>
-        </div>
+    <section id="free" className="px-3 py-16 sm:px-5 sm:py-24">
+      <div className="surface-sky mx-auto max-w-[1240px] rounded-[32px] px-6 py-16 text-center sm:rounded-[40px] sm:py-24">
+        <h2 className="text-[40px] sm:text-[60px]">Free for everyone. Really.</h2>
+        <p className="mx-auto mt-5 max-w-[52ch] text-lg text-muted">
+          The voice and other heavy work run on your phone, not on our servers.
+          That keeps it cheap for us and free for you.
+        </p>
+        <Link href="/register" className={buttonVariants({ className: "mt-8 pr-2" })}>
+          Start free <ArrowDot />
+        </Link>
       </div>
     </section>
   );

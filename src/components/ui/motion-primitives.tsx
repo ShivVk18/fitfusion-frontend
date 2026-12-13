@@ -104,7 +104,7 @@ export function SegmentedBar({
       aria-valuemin={0}
       aria-valuemax={Math.round(max)}
       aria-valuenow={Math.round(Math.min(value, max))}
-      className={cn("flex h-6 gap-1", className)}
+      className={cn("flex h-7 gap-1", className)}
     >
       {Array.from({ length: segments }, (_, i) => (
         <span key={i} className="relative min-w-0 flex-1 overflow-hidden rounded-full bg-line">
