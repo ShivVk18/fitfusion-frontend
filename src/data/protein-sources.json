@@ -1,0 +1,10 @@
+[
+  {"id": "soya", "name": "Soya chunks", "type": "veg", "serving": "50g dry", "protein": 26, "calories": 172, "carbs": 17, "fats": 0.5, "price": 8, "maxServings": 2, "note": "Soak in hot water for 10 minutes. A kettle is enough."},
+  {"id": "eggs", "name": "Eggs", "type": "egg", "serving": "1 egg", "protein": 6, "calories": 78, "carbs": 0.6, "fats": 5, "price": 7, "maxServings": 4, "note": "Boil in a kettle, or buy boiled from the canteen."},
+  {"id": "peanuts", "name": "Peanuts", "type": "veg", "serving": "30g, one fistful", "protein": 7.5, "calories": 170, "carbs": 5, "fats": 14, "price": 5, "maxServings": 2, "note": "No cooking. Filling, but high in calories."},
+  {"id": "chana", "name": "Roasted chana", "type": "veg", "serving": "50g", "protein": 10, "calories": 185, "carbs": 29, "fats": 3, "price": 8, "maxServings": 2, "note": "No cooking. Keep a jar on your desk."},
+  {"id": "milk", "name": "Milk", "type": "veg", "serving": "1 glass (250ml)", "protein": 8, "calories": 155, "carbs": 12, "fats": 8, "price": 16, "maxServings": 2, "note": "Any dairy or tetra pack."},
+  {"id": "curd", "name": "Curd", "type": "veg", "serving": "200g cup", "protein": 7, "calories": 125, "carbs": 9, "fats": 7, "price": 22, "maxServings": 2, "note": "Buy fresh. Good with any mess meal."},
+  {"id": "paneer", "name": "Paneer", "type": "veg", "serving": "100g", "protein": 18, "calories": 290, "carbs": 4, "fats": 23, "price": 42, "maxServings": 1, "note": "Eat it raw with salt and chaat masala."},
+  {"id": "whey", "name": "Whey protein", "type": "veg", "serving": "1 scoop (30g)", "protein": 24, "calories": 120, "carbs": 3, "fats": 2, "price": 70, "maxServings": 2, "note": "Optional. Mix with water or milk."}
+]
