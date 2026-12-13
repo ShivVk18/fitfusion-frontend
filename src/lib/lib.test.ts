@@ -18,12 +18,19 @@ test("dish search matches aliases and respects what the user eats", () => {
   assert.ok(searchDishes("anda", "egg").length > 0);
   assert.equal(searchDishes("anda", "veg").length, 0);
   assert.equal(searchDishes("chicken", "egg").length, 0);
+  assert.equal(searchDishes("chicken", "pesc").length, 0);
+  assert.ok(searchDishes("fish", "pesc").length > 0);
+  assert.ok(searchDishes("rajma", "vegan").length > 0);
+  for (const dairy of ["paneer", "curd", "milk", "lassi"]) {
+    assert.equal(searchDishes(dairy, "vegan").length, 0);
+  }
 });
 
 test("sources are ranked by price per gram, using edited prices", () => {
   const costs = rankSources().map((s) => s.costPerGram);
   assert.deepEqual(costs, [...costs].sort((a, b) => a - b));
   assert.equal(rankSources({ whey: 1 })[0].id, "whey");
+  assert.deepEqual(rankSources({}, "vegan").map((s) => s.id).sort(), ["chana", "peanuts", "soya"]);
 });
 
 test("cheapest add-on closes the gap for the least money", () => {

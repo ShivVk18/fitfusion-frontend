@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { errorText } from "@/lib/api-client";
+import type { FoodPreference } from "@/lib/food";
 import type { CoachBudget } from "@/services/prompts";
 
 export interface ChatMessage {
@@ -12,7 +13,7 @@ export interface ChatMessage {
 }
 
 /** Sends a question and fills in the reply as it streams. */
-export function useCoachChat(initial: ChatMessage[], budget?: CoachBudget) {
+export function useCoachChat(initial: ChatMessage[], budget?: CoachBudget, diet?: FoodPreference | null) {
   const [messages, setMessages] = useState(initial);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -29,7 +30,7 @@ export function useCoachChat(initial: ChatMessage[], budget?: CoachBudget) {
       const res = await fetch("/api/v1/ai/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, budget }),
+        body: JSON.stringify({ message, budget, diet: diet ?? undefined }),
       });
       if (!res.ok || !res.body) {
         const json = await res.json().catch(() => null);

@@ -1,4 +1,4 @@
-import { DISHES, PROTEIN_SOURCES } from "@/lib/food";
+import { DIETS, DISHES, PROTEIN_SOURCES, type FoodPreference } from "@/lib/food";
 import { proteinTarget } from "@/lib/meals";
 import { isHinglish } from "@/lib/hinglish";
 import { plateTotals } from "@/lib/meals";
@@ -32,7 +32,7 @@ export interface CoachBudget {
 }
 
 /** Builds the coach's instructions from what the user has actually logged. */
-export function coachInstruction(data: TodayData, message: string, budget?: CoachBudget) {
+export function coachInstruction(data: TodayData, message: string, budget?: CoachBudget, diet?: FoodPreference) {
   const unknown = "not logged";
   const plate = data.mealLog?.meals
     .map((m) => `${m.name}: ${m.items.map((i) => `${i.qty} x ${i.name}`).join(", ")}`)
@@ -41,6 +41,7 @@ export function coachInstruction(data: TodayData, message: string, budget?: Coac
   const facts = [
     `Today: ${data.today}`,
     `Goal: ${data.goal ?? unknown}. Level: ${data.experienceLevel ?? unknown}. Weight: ${data.weight ? `${data.weight} kg` : unknown}`,
+    `Eats: ${diet ? `${DIETS.find((d) => d.id === diet)?.name}. Only suggest food that fits this` : "not told yet. Suggest only vegetarian food unless they mention eggs or meat"}`,
     `Injuries or limits: ${data.injuries || "none mentioned"}`,
     `Eaten today: ${plate || unknown}. Total ${eaten.protein}g protein, ${eaten.calories} kcal. Daily protein target: ${data.proteinTarget ? `${data.proteinTarget}g` : "not set"}`,
     `Recovery check-in today: ${data.verdict ? VERDICTS[data.verdict].title : unknown}`,

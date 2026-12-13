@@ -21,7 +21,8 @@ export function CoachCard({
           { role: "coach", text: lastChat.reply },
         ]
       : [],
-    budget.forCoach
+    budget.forCoach,
+    budget.preference
   );
 
   return (

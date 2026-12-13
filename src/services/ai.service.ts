@@ -14,6 +14,7 @@ import {
   type DietPreferencesInput,
 } from "./prompts";
 import { ApiError } from "@/lib/api-response";
+import type { FoodPreference } from "@/lib/food";
 import type { TodayData } from "./today.service";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -325,7 +326,8 @@ export const aiService = {
     userId: string,
     data: TodayData,
     message: string,
-    budget?: CoachBudget
+    budget?: CoachBudget,
+    diet?: FoodPreference
   ): Promise<ReadableStream<Uint8Array>> {
     const earlier = await prisma.aIHistory.findMany({
       where: { userId, requestType: "CHAT" },
@@ -350,7 +352,7 @@ export const aiService = {
         model: MODEL,
         contents: [...contents, { role: "user", parts: [{ text: message }] }],
         config: {
-          systemInstruction: coachInstruction(data, message, budget),
+          systemInstruction: coachInstruction(data, message, budget, diet),
           temperature: 0.6,
           maxOutputTokens: 1500,
         },

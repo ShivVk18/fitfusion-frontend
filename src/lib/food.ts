@@ -1,9 +1,19 @@
 import dishesJson from "../data/mess-dishes.json" with { type: "json" };
 import sourcesJson from "../data/protein-sources.json" with { type: "json" };
 
-export type FoodType = "veg" | "egg" | "nonveg";
-/** What the user eats. "egg" means veg plus eggs. */
-export type FoodPreference = FoodType;
+/** "veg" food has dairy in it; "vegan" food usually has none. */
+export type FoodType = "vegan" | "veg" | "egg" | "fish" | "nonveg";
+/** What the user eats. */
+export type FoodPreference = "vegan" | "veg" | "egg" | "pesc" | "nonveg";
+
+/** `label` is for buttons, `name` is what the AI is told. */
+export const DIETS: ReadonlyArray<{ id: FoodPreference; label: string; name: string }> = [
+  { id: "veg", label: "Veg", name: "Vegetarian" },
+  { id: "egg", label: "Eggetarian", name: "Eggetarian" },
+  { id: "nonveg", label: "Non-veg", name: "Non-Vegetarian" },
+  { id: "vegan", label: "Vegan", name: "Vegan" },
+  { id: "pesc", label: "Pescatarian", name: "Pescatarian" },
+];
 
 export interface Dish {
   id: string;
@@ -39,9 +49,11 @@ export const PROTEIN_SOURCES = sourcesJson as ProteinSource[];
 export type PriceOverrides = Record<string, number>;
 
 const ALLOWED: Record<FoodPreference, FoodType[]> = {
-  veg: ["veg"],
-  egg: ["veg", "egg"],
-  nonveg: ["veg", "egg", "nonveg"],
+  vegan: ["vegan"],
+  veg: ["vegan", "veg"],
+  egg: ["vegan", "veg", "egg"],
+  pesc: ["vegan", "veg", "egg", "fish"],
+  nonveg: ["vegan", "veg", "egg", "fish", "nonveg"],
 };
 
 export function canEat(type: FoodType, preference: FoodPreference) {

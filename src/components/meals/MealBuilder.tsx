@@ -9,14 +9,8 @@ import { Card } from "@/components/ui/card";
 import { SegmentedBar } from "@/components/ui/motion-primitives";
 import type { Budget } from "@/hooks/useBudget";
 import type { useMealLog } from "@/hooks/useMealLog";
-import type { FoodPreference } from "@/lib/food";
+import { DIETS, type FoodPreference } from "@/lib/food";
 import { MEAL_SLOTS, toPlateItem, type MealSlot } from "@/lib/meals";
-
-const PREFERENCES = [
-  { id: "veg", label: "Veg" },
-  { id: "egg", label: "Veg + egg" },
-  { id: "nonveg", label: "Non-veg" },
-] as const;
 
 export function MealBuilder({
   plate,
@@ -41,11 +35,16 @@ export function MealBuilder({
         <div className="flex flex-col gap-4">
           <Segmented<FoodPreference>
             label="What you eat"
-            options={PREFERENCES}
+            options={DIETS}
             value={budget.preference}
             onChange={(preference) => budget.update({ preference })}
-            className="sm:self-start"
+            className="bg-chip sm:self-start"
           />
+          {budget.preference === "vegan" && (
+            <p className="text-sm text-muted">
+              Some messes cook dal and roti with ghee or butter. Ask once to be sure.
+            </p>
+          )}
           <Segmented
             label="Meal"
             options={MEAL_SLOTS.map((s) => ({ id: s, label: s }))}

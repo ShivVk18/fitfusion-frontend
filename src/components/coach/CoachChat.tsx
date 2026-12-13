@@ -62,7 +62,7 @@ const STARTERS = [
 
 export function CoachChat({ history, addOnSpend }: { history: ChatMessage[]; addOnSpend: number }) {
   const budget = useBudget(addOnSpend);
-  const { messages, busy, send } = useCoachChat(history, budget.forCoach);
+  const { messages, busy, send } = useCoachChat(history, budget.forCoach, budget.preference);
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

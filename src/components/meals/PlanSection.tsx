@@ -10,14 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { api, errorText } from "@/lib/api-client";
-import type { FoodPreference } from "@/lib/food";
+import { DIETS, type FoodPreference } from "@/lib/food";
 import type { DietPlan } from "@/lib/meals";
-
-const DIET_TYPE: Record<FoodPreference, string> = {
-  veg: "Vegetarian",
-  egg: "Eggetarian",
-  nonveg: "Non-Vegetarian",
-};
 
 /** Daily target and the AI meal plan. Both are saved as the latest diet record. */
 export function PlanSection({
@@ -124,7 +118,7 @@ export function PlanSection({
                     const result = await api("/ai/diet-plan", {
                       method: "POST",
                       body: {
-                        dietType: DIET_TYPE[preference ?? "veg"],
+                        dietType: DIETS.find((d) => d.id === (preference ?? "veg"))!.name,
                         livingSetup: setup,
                         wheyScoops: "Only if it fits the budget",
                         budgetLevel: monthlyLimit
