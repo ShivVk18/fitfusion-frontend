@@ -12,7 +12,6 @@ const buttonVariants = cva(
         ink: "bg-[#111] text-[#F1F1EA]",
         ghost:
           "border-transparent bg-transparent text-ink shadow-none hover:border-edge hover:shadow-none!",
-        /* LEGACY */ secondary: "", accent: "", destructive: "", link: "",
       },
       size: {
         default: "",

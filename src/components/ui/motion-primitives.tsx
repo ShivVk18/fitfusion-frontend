@@ -86,11 +86,11 @@ export function GrowBars({
 }) {
   const max = Math.max(1, ...bars.map((b) => b.value));
   return (
-    <ul className={cn("flex h-40 items-end gap-2", className)}>
+    <ul className={cn("flex h-40 items-stretch gap-2", className)}>
       {bars.map((bar, i) => (
         <li
           key={`${bar.label}-${i}`}
-          className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5 text-center"
+          className="flex min-w-0 flex-1 flex-col justify-end gap-1.5 text-center"
         >
           <span className="sr-only">
             {bar.label}: {bar.value.toLocaleString("en-IN")} {unit}
@@ -117,7 +117,3 @@ export function GrowBars({
     </ul>
   );
 }
-
-/* LEGACY: removed once the old pages are gone. */
-export const FadeIn = ({ children, className }: { children: React.ReactNode; delay?: number; className?: string }) => <div className={className}>{children}</div>;
-export const SpringNumber = ({ value, className }: { value: number | string; className?: string }) => <span className={className}>{value}</span>;

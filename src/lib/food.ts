@@ -104,7 +104,14 @@ export function cheapestAddOn(
     prices = {},
     preference = "nonveg",
     maxCost = Infinity,
-  }: { prices?: PriceOverrides; preference?: FoodPreference; maxCost?: number } = {}
+    eaten = {},
+  }: {
+    prices?: PriceOverrides;
+    preference?: FoodPreference;
+    maxCost?: number;
+    /** Servings already had today, by source id. They count towards `maxServings`. */
+    eaten?: Record<string, number>;
+  } = {}
 ): AddOn | null {
   if (gap <= 0) return null;
   const options = rankSources(prices, preference)
@@ -112,7 +119,7 @@ export function cheapestAddOn(
       const affordable =
         source.price > 0 ? Math.floor(maxCost / source.price) : source.maxServings;
       const servings = Math.min(
-        source.maxServings,
+        source.maxServings - (eaten[source.id] ?? 0),
         Math.ceil(gap / source.protein),
         affordable
       );

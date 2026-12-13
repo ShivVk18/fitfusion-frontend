@@ -1,161 +1,219 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Camera, Check, Play } from "lucide-react";
+import { VoiceTimer } from "@/components/timer/VoiceTimer";
+import { BudgetCard } from "@/components/today/BudgetCard";
+import { CoachCard } from "@/components/today/CoachCard";
+import { PlateCard } from "@/components/today/PlateCard";
+import { StreakGrid } from "@/components/today/StreakGrid";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { GrowBars, Rise, SegmentedBar } from "@/components/ui/motion-primitives";
 import { getAuthUser } from "@/lib/auth";
-import { dashboardService } from "@/services/dashboard.service";
-import { workoutIntelligenceService } from "@/services/workout-intelligence.service";
-import { FadeIn } from "@/components/ui/motion-primitives";
-import { DashboardHero } from "@/components/dashboard/DashboardHero";
-import { TodayWorkout } from "@/components/dashboard/TodayWorkout";
-import { RecentActivity } from "@/components/dashboard/RecentActivity";
-import { NutritionOverview } from "@/components/dashboard/NutritionOverview";
-import { RecoveryOverview } from "@/components/dashboard/RecoveryOverview";
-import { BodyMetricsCard } from "@/components/dashboard/BodyMetricsCard";
-import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
-import {
-  IntelligencePanel,
-  type IntelligenceInsight,
-} from "@/components/dashboard/IntelligencePanel";
+import { formatDay, istHour } from "@/lib/dates";
+import { menuScanEnabled } from "@/lib/features";
+import { slotForHour } from "@/lib/meals";
+import { VERDICTS } from "@/lib/recovery";
+import type { TimerConfig } from "@/lib/timer/plan";
+import { todayService, type TodayData } from "@/services/today.service";
 
-export default async function DashboardPage() {
+export const metadata: Metadata = { title: "Today" };
+
+/** Sets the voice timer up with the first rep-counted exercise of the day. */
+function timerPreset(workout: TodayData["workout"]): Partial<TimerConfig> | undefined {
+  const exercise = workout?.day.exercises.find((e) => /^\d+(-\d+)?$/.test(e.reps));
+  if (!exercise || workout?.doneToday) return undefined;
+  return {
+    mode: "reps",
+    exercise: exercise.name,
+    sets: parseInt(exercise.sets, 10) || 3,
+    reps: parseInt(exercise.reps, 10),
+    restSeconds: parseInt(exercise.rest, 10) || 60,
+  };
+}
+
+function WorkoutCard({ workout, doneToday }: Pick<TodayData, "workout" | "doneToday">) {
+  if (!workout) {
+    return (
+      <Card as="section" className="flex h-full flex-col">
+        <CardTitle>Today&apos;s workout</CardTitle>
+        <p className="mt-4 flex-1 text-muted">
+          {doneToday
+            ? "You trained today. Pick a split so tomorrow is planned too."
+            : "No plan yet. Tell us what your gym has and pick a split. It takes a minute."}
+        </p>
+        <Link href="/programs" className={buttonVariants({ className: "mt-6" })}>
+          Pick a split
+        </Link>
+      </Card>
+    );
+  }
+  const { day, planId, planName } = workout;
+  return (
+    <Card as="section" className="flex h-full flex-col">
+      <p className="label-mono text-muted">{planName}</p>
+      <CardTitle className="mt-2">{doneToday ? "Done for today" : day.day.replace(/^Day \d+\s*-\s*/, "")}</CardTitle>
+      <ul className="mt-5 flex-1 divide-y-2 divide-dashed divide-soft">
+        {day.exercises.map((exercise) => (
+          <li key={exercise.id} className="flex items-baseline justify-between gap-3 py-3 first:pt-0">
+            <span className="leading-tight font-bold">{exercise.name}</span>
+            <span className="num shrink-0 text-sm">
+              {exercise.sets} × {exercise.reps}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {doneToday ? (
+        <p className="tile mt-5 flex items-center gap-2 p-3 font-bold">
+          <Check className="size-5 shrink-0" aria-hidden /> Saved. Now eat and sleep.
+        </p>
+      ) : (
+        <Link
+          href={`/workouts/active?planId=${planId}&dayId=${day.id}`}
+          className={buttonVariants({ className: "mt-5" })}
+        >
+          <Play aria-hidden /> Start workout
+        </Link>
+      )}
+    </Card>
+  );
+}
+
+function ProteinCard({ eaten, target }: { eaten: number; target: number | null }) {
+  return (
+    <Card as="section" className="flex h-full flex-col">
+      <h2 className="label-mono font-mono">Protein</h2>
+      {target === null ? (
+        <>
+          <p className="mt-3 font-display text-5xl leading-none">{eaten}G</p>
+          <p className="mt-3 text-muted">Add your weight and I&apos;ll work out your daily target.</p>
+          <Link
+            href="/settings"
+            className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4 w-full" })}
+          >
+            Add weight
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="mt-3 font-display text-5xl leading-none">
+            {eaten}/{target}G
+          </p>
+          <SegmentedBar value={eaten} max={target} label="Protein eaten today, in grams" className="mt-4" />
+          <p className="mt-4 text-sm text-muted">
+            {eaten >= target ? "Target hit. Well done." : `${target - eaten}g to go today.`}
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+export default async function TodayPage() {
   const user = await getAuthUser();
   if (!user) return null;
+  const data = await todayService.getToday(user.id);
 
-  const [data, intelligence] = await Promise.all([
-    dashboardService.getDashboardData(user.id),
-    workoutIntelligenceService.getIntelligence(user.id),
-  ]);
-
-  const displayName = user.firstName || user.username;
-  const dateLabel = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-
-  const lastLog = data.recentLogs[0];
-  const lastSessionSummary = lastLog
-    ? `${lastLog.date} · ${lastLog.duration || "45 mins"} (${lastLog.exercises.length} exercises)`
-    : null;
-
-  const statusMessage =
-    data.weeklyWorkouts >= data.targetDaysPerWeek
-      ? "You hit your weekly workout target. Focus on recovery and progression."
-      : data.weeklyWorkouts > 0
-        ? `You've completed ${data.weeklyWorkouts} of ${data.targetDaysPerWeek} sessions this week. Keep the momentum going.`
-        : "Your training week is open. Pick a session and build momentum today.";
-
-  const insights: IntelligenceInsight[] = [];
-
-  if (data.weeklyWorkouts < data.targetDaysPerWeek) {
-    const remaining = data.targetDaysPerWeek - data.weeklyWorkouts;
-    insights.push({
-      message: `You have ${remaining} session${remaining > 1 ? "s" : ""} left to hit your ${data.targetDaysPerWeek}-day weekly target.`,
-      actionLabel: "Start a session",
-      href: "/workouts/active",
-    });
-  } else {
-    insights.push({
-      message: `Weekly target achieved (${data.weeklyWorkouts}/${data.targetDaysPerWeek} sessions).`,
-      actionLabel: "Review volume",
-      href: "/progress",
-    });
-  }
-
-  if (!data.calories) {
-    insights.push({
-      message: "You have not set a daily calorie or protein target yet.",
-      actionLabel: "Set nutrition target",
-      href: "/nutrition",
-    });
-  } else {
-    insights.push({
-      message: `Active nutrition target: ${data.calories} kcal with ${data.proteinIntake || "0g"} protein.`,
-      actionLabel: "Manage meals",
-      href: "/nutrition",
-    });
-  }
-
-  if (intelligence.exercises.length > 0) {
-    insights.push({
-      message: intelligence.exercises[0].insight,
-      actionLabel: "View progression",
-      href: "/workouts",
-    });
-  } else {
-    insights.push({
-      message:
-        "Log working weights during sessions to unlock automatic personal records and overload cues.",
-      actionLabel: "Open Live Workout",
-      href: "/workouts/active",
-    });
-  }
+  const weekKilos = data.weeklyVolume.reduce((sum, d) => sum + d.kilos, 0);
 
   return (
-    <div className="space-y-5">
-      {/* Row 1: Mascot Hero + 4 Varied-Surface KPI Tiles */}
-      <FadeIn>
-        <DashboardHero
-          name={displayName}
-          dateLabel={dateLabel}
-          statusMessage={statusMessage}
-          weeklyWorkouts={data.weeklyWorkouts}
-          targetDaysPerWeek={data.targetDaysPerWeek}
-          streak={data.currentStreak}
-          totalSessions={intelligence.totalSessions}
-          trackedExercises={intelligence.trackedExercises}
-        />
-      </FadeIn>
+    <>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p className="label-mono text-muted">
+            {formatDay(data.today, { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+          <h1 className="mt-3 text-5xl [overflow-wrap:anywhere] sm:text-7xl">Let&apos;s go, {data.name}</h1>
+        </div>
+        <Link
+          href="/recovery"
+          className="chip chip-volt min-h-12 px-5 text-sm underline-offset-4 hover:underline"
+        >
+          {data.verdict ? VERDICTS[data.verdict].chip : "How do you feel? Check in"}
+        </Link>
+      </div>
 
-      {/* Row 2: Asymmetric Split — Today's Training Workflow (7) + Recent Activity (5) */}
-      <FadeIn delay={0.05} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <TodayWorkout
-            planId={data.currentWorkoutPlan?.id || null}
-            planName={data.currentWorkoutPlan?.planName || null}
-            dayName={data.todaysWorkout?.day || null}
-            focus={data.todaysWorkout?.focus || null}
-            exerciseCount={data.todaysWorkout?.exercises.length || 0}
-            estimatedMinutes={
-              (data.todaysWorkout?.exercises.length || 4) * 10
-            }
-            exercises={data.todaysWorkout?.exercises || []}
-            lastSessionSummary={lastSessionSummary}
+      {data.plateaus.length > 0 && (
+        <section aria-label="Plateau alerts" className="mb-5 space-y-3">
+          {data.plateaus.slice(0, 2).map((plateau) => (
+            <div key={plateau.title} className="tile p-4">
+              <p className="font-extrabold">{plateau.title}</p>
+              <p className="mt-1">{plateau.fix}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="grid gap-4 bento:grid-cols-4">
+        <Rise index={0} className="bento:row-span-2">
+          <WorkoutCard workout={data.workout} doneToday={data.doneToday} />
+        </Rise>
+        <Rise index={1} className="min-w-0 bento:col-span-2 bento:row-span-2">
+          <VoiceTimer preset={timerPreset(data.workout)} className="h-full" />
+        </Rise>
+        <Rise index={2}>
+          <ProteinCard eaten={data.eaten.protein} target={data.proteinTarget} />
+        </Rise>
+        <Rise index={3}>
+          <BudgetCard addOnSpend={data.addOnSpend} />
+        </Rise>
+        <Rise index={0} className="min-w-0 bento:col-span-2">
+          <PlateCard
+            mealLog={data.mealLog}
+            slot={slotForHour(istHour())}
+            target={data.proteinTarget}
+            addOnSpend={data.addOnSpend}
           />
-        </div>
-        <div className="lg:col-span-5">
-          <RecentActivity logs={data.recentLogs} />
-        </div>
-      </FadeIn>
-
-      {/* Row 3: Nutrition Radial + Recovery + Body Metrics */}
-      <FadeIn delay={0.1} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <NutritionOverview
-          calories={data.calories}
-          protein={data.proteinIntake}
-          carbs={data.carbsIntake}
-          fats={data.fatsIntake}
-          latestDate={data.latestDietDate}
-        />
-        <RecoveryOverview latestRecovery={data.latestRecovery} />
-        <BodyMetricsCard
-          currentWeight={data.weightProgress.current}
-          startWeight={data.weightProgress.start}
-          trend={data.weightProgress.trend}
-          history={data.weightProgress.history}
-        />
-      </FadeIn>
-
-      {/* Row 4: Smooth Spline AreaChart */}
-      <FadeIn delay={0.14}>
-        <WeeklyActivityChart
-          weeklySeries={data.weeklySeries}
-          monthlySeries={data.monthlySeries}
-          targetDaysPerWeek={data.targetDaysPerWeek}
-        />
-      </FadeIn>
-
-      {/* Row 5: FitFusion Intelligence */}
-      <FadeIn delay={0.18}>
-        <IntelligencePanel insights={insights} />
-      </FadeIn>
-    </div>
+        </Rise>
+        <Rise index={1} className="min-w-0 bento:col-span-2">
+          <Card as="section" className="flex h-full flex-col">
+            <div className="flex items-baseline justify-between gap-3">
+              <CardTitle>Weekly volume</CardTitle>
+              <p className="num font-bold">{weekKilos.toLocaleString("en-IN")} kg</p>
+            </div>
+            {weekKilos === 0 ? (
+              <p className="mt-4 text-muted">
+                This adds up every kilo you lift. Log a workout with weights and
+                the first bar shows up.
+              </p>
+            ) : (
+              <GrowBars
+                unit="kilos lifted"
+                className="mt-6 h-auto min-h-40 flex-1"
+                bars={data.weeklyVolume.map((d) => ({
+                  label: formatDay(d.date, { weekday: "short" }),
+                  value: d.kilos,
+                }))}
+              />
+            )}
+          </Card>
+        </Rise>
+        <Rise index={0} className="min-w-0 bento:col-span-2">
+          <CoachCard lastChat={data.lastChat} addOnSpend={data.addOnSpend} />
+        </Rise>
+        <Rise index={1}>
+          <Card as="section" className="h-full">
+            <h2 className="label-mono font-mono">Streak</h2>
+            <p className="my-3 font-display text-5xl leading-none">
+              {data.streak} {data.streak === 1 ? "DAY" : "DAYS"}
+            </p>
+            <StreakGrid days={data.trainedDays} />
+          </Card>
+        </Rise>
+        {!menuScanEnabled && (
+          <Rise index={2}>
+            <Card as="section" tone="dashed" className="flex h-full flex-col items-start">
+              <Camera className="size-7" aria-hidden />
+              <CardTitle className="mt-4">Menu scan</CardTitle>
+              <p className="mt-3 mb-5 flex-1 text-muted">
+                Click the mess menu, get your protein. No typing.
+              </p>
+              <Badge variant="volt">Coming soon</Badge>
+            </Card>
+          </Rise>
+        )}
+      </div>
+    </>
   );
 }

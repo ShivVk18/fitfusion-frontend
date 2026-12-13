@@ -32,6 +32,7 @@ test("cheapest add-on closes the gap for the least money", () => {
   assert.ok(soya?.coversGap);
   const small = cheapestAddOn(5, { preference: "egg" });
   assert.equal(small?.cost, 5);
+  assert.notEqual(cheapestAddOn(24, { preference: "veg", eaten: { soya: 2 } })?.source.id, "soya");
   assert.equal(cheapestAddOn(0), null);
   assert.equal(cheapestAddOn(20, { maxCost: 0 }), null);
   assert.equal(cheapestAddOn(500)?.coversGap, false);

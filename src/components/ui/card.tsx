@@ -26,7 +26,3 @@ function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElem
 }
 
 export { Card, CardTitle };
-
-/* LEGACY: removed once the old pages are gone. */
-const Pass = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => <div className={className} {...p} />;
-export { Pass as CardHeader, Pass as CardContent, Pass as CardDescription, Pass as CardFooter };

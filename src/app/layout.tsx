@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, JetBrains_Mono, Manrope } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { siteDescription, siteName, siteTagline, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -65,6 +66,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-dvh flex-col">
         <Providers>{children}</Providers>
+        <ServiceWorker />
       </body>
     </html>
   );

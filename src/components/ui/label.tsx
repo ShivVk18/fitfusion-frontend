@@ -23,6 +23,3 @@ function Field({
 }
 
 export { Field };
-
-/* LEGACY: removed once the old pages are gone. */
-export const Label = (p: React.ComponentProps<"label">) => <label {...p} />;

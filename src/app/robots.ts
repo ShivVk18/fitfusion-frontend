@@ -1,11 +1,25 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/about", "/programs", "/features", "/privacy", "/terms"],
-      disallow: ["/dashboard", "/workouts", "/nutrition", "/progress", "/recovery", "/ai-coach", "/settings", "/api/"],
+      allow: "/",
+      disallow: [
+        "/api/",
+        "/ai-coach",
+        "/dashboard",
+        "/nutrition",
+        "/offline",
+        "/programs",
+        "/progress",
+        "/recovery",
+        "/settings",
+        "/timer",
+        "/workouts",
+      ],
     },
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

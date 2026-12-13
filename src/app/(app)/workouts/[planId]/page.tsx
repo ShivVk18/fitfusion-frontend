@@ -1,89 +1,56 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Play } from "lucide-react";
+import { Play } from "lucide-react";
+import { PageHeader } from "@/components/app/PageHeader";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
 import { getAuthUser } from "@/lib/auth";
 import { workoutService } from "@/services/workout.service";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default async function WorkoutDetailPage({
-  params,
-}: {
-  params: Promise<{ planId: string }>;
-}) {
+export const metadata: Metadata = { title: "Workout plan" };
+
+export default async function PlanPage({ params }: { params: Promise<{ planId: string }> }) {
   const user = await getAuthUser();
   if (!user) return null;
-
   const { planId } = await params;
-  let plan;
-  try {
-    plan = await workoutService.getWorkoutById(user.id, planId);
-  } catch {
-    notFound();
-  }
+  const plan = await workoutService.getWorkoutById(user.id, planId).catch(() => notFound());
+  const days = [...plan.days].sort((a, b) => a.day.localeCompare(b.day, "en", { numeric: true }));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <Link
-            href="/workouts"
-            className="inline-flex items-center gap-1.5 text-xs text-[#555555] hover:text-[#171717]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Workouts
-          </Link>
-          <div className="mt-2 flex items-center gap-2.5">
-            <h1 className="font-heading text-2xl font-semibold tracking-tight text-[#171717]">
-              {plan.planName}
-            </h1>
-            <Badge variant="secondary">{plan.splitType}</Badge>
-          </div>
-          <p className="mt-1 text-xs text-[#555555]">
-            Duration: {plan.duration || "4 weeks"} · {plan.days.length} training days
-          </p>
-        </div>
-
-        <Link href={`/workouts/active?planId=${plan.id}`}>
-          <Button>
-            <Play className="h-4 w-4 text-[#C9F45B]" />
-            Start Active Workout
-          </Button>
+    <>
+      <PageHeader title={plan.planName} text={`${days.length} workouts, taken in turns.`}>
+        <Link href="/workouts" className={buttonVariants({ variant: "outline" })}>
+          All workouts
         </Link>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {plan.days.map((day) => (
-          <Card key={day.id}>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">{day.day}</CardTitle>
-                <Badge variant="outline">{day.focus}</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
+      </PageHeader>
+      <div className="grid gap-5 sm:grid-cols-2 bento:grid-cols-3">
+        {days.map((day) => (
+          <Card as="section" key={day.id} className="flex flex-col">
+            <p className="label-mono text-muted">{day.focus}</p>
+            <CardTitle className="mt-2">{day.day}</CardTitle>
+            <ul className="mt-5 flex-1 divide-y-2 divide-dashed divide-soft">
               {day.exercises.map((ex) => (
-                <div
-                  key={ex.id}
-                  className="flex items-center justify-between rounded-lg border border-[#E8E8E5] px-3.5 py-2.5"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-[#171717]">{ex.name}</p>
-                    <p className="text-xs text-[#555555]">
-                      {ex.sets} sets × {ex.reps} reps
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs text-[#858585]">
-                    <Clock className="h-3.5 w-3.5" />
-                    {ex.rest}
+                <li key={ex.id} className="flex justify-between gap-3 py-3">
+                  <span className="font-bold">{ex.name}</span>
+                  <span className="num shrink-0 text-right text-sm">
+                    {ex.sets} × {ex.reps}
+                    <span className="block text-muted">rest {ex.rest}</span>
                   </span>
-                </div>
+                </li>
               ))}
-            </CardContent>
+            </ul>
+            {day.exercises.length > 0 && (
+              <Link
+                href={`/workouts/active?planId=${plan.id}&dayId=${day.id}`}
+                className={buttonVariants({ variant: "outline", className: "mt-5" })}
+              >
+                <Play aria-hidden /> Start
+              </Link>
+            )}
           </Card>
         ))}
       </div>
-    </div>
+    </>
   );
 }

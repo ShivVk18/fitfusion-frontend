@@ -1,251 +1,170 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, CameraOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export type SupportedPoseExercise = "bicep_curl" | "squat";
+export type PoseExercise = "bicep_curl" | "squat";
 
-interface PoseRepTrackerProps {
-  exerciseType: SupportedPoseExercise;
-  onRepDetected: () => void;
+interface Point {
+  x: number;
+  y: number;
+  visibility?: number;
 }
 
-function calculateAngle(
-  a: { x: number; y: number },
-  b: { x: number; y: number },
-  c: { x: number; y: number }
-) {
-  const radians =
-    Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
-  let angle = Math.abs((radians * 180.0) / Math.PI);
-  if (angle > 180.0) angle = 360 - angle;
-  return angle;
+/** Body points (MediaPipe numbering) for the joint we watch, and when a rep starts and ends. */
+const JOINTS = {
+  // Right shoulder, elbow, wrist. Arm straight, then curled.
+  bicep_curl: { points: [12, 14, 16], begins: (a: number) => a > 145, ends: (a: number) => a < 55 },
+  // Right hip, knee, ankle. Down low, then standing.
+  squat: { points: [24, 26, 28], begins: (a: number) => a < 105, ends: (a: number) => a > 160 },
+} as const;
+
+/** Must match the installed @mediapipe/tasks-vision version. */
+const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
+const MODEL_URL =
+  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const MIN_MS_BETWEEN_REPS = 700;
+
+function angleAt(a: Point, b: Point, c: Point) {
+  const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+  const angle = Math.abs((radians * 180) / Math.PI);
+  return angle > 180 ? 360 - angle : angle;
 }
 
+/** Counts curls and squats from the camera. Video stays on the device. */
 export function PoseRepTracker({
-  exerciseType,
-  onRepDetected,
-}: PoseRepTrackerProps) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const stageRef = useRef<"down" | "up">("down");
-  const lastRepTimeRef = useRef<number>(0);
-
-  const [active, setActive] = useState(false);
-  const [initializing, setInitializing] = useState(false);
-  const [confidence, setConfidence] = useState<number | null>(null);
-  const [stageLabel, setStageLabel] = useState<string>("Waiting");
+  exercise,
+  onRep,
+}: {
+  exercise: PoseExercise;
+  onRep: () => void;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  const latest = useRef(onRep);
+  const [status, setStatus] = useState<"off" | "starting" | "on">("off");
+  const [seen, setSeen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const stopCamera = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-    setActive(false);
-    setConfidence(null);
-    setStageLabel("Off");
-  };
-
   useEffect(() => {
-    return () => {
-      stopCamera();
-    };
-  }, []);
+    latest.current = onRep;
+  });
+  useEffect(() => () => stopRef.current?.(), []);
 
-  async function startCamera() {
+  async function start() {
     setError(null);
-    setInitializing(true);
+    setStatus("starting");
+    let stream: MediaStream | null = null;
+    let frame = 0;
+    let stopped = false;
+    stopRef.current = () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      stream?.getTracks().forEach((t) => t.stop());
+      stopRef.current = null;
+    };
+
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Camera API is not available in this browser.");
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: 640, height: 480 },
-        audio: false,
       });
-      streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      const el = video.current;
+      if (stopped || !el) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
       }
+      el.srcObject = stream;
+      await el.play();
 
       const vision = await import("@mediapipe/tasks-vision");
-      const fileset = await vision.FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+      const landmarker = await vision.PoseLandmarker.createFromOptions(
+        await vision.FilesetResolver.forVisionTasks(WASM_URL),
+        {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
+          runningMode: "VIDEO",
+          numPoses: 1,
+        }
       );
-      const landmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-          delegate: "GPU",
-        },
-        runningMode: "VIDEO",
-        numPoses: 1,
-      });
+      if (stopped) return landmarker.close();
+      setStatus("on");
 
-      setActive(true);
-      setInitializing(false);
-
-      const detectLoop = () => {
-        const video = videoRef.current;
-        if (!video || !streamRef.current) return;
-
-        if (video.readyState >= 2) {
-          const result = landmarker.detectForVideo(video, performance.now());
-          const landmarks = result.landmarks?.[0];
-
-          if (landmarks && landmarks.length >= 29) {
-            if (exerciseType === "bicep_curl") {
-              // Right shoulder (12), elbow (14), wrist (16)
-              const shoulder = landmarks[12];
-              const elbow = landmarks[14];
-              const wrist = landmarks[16];
-              const vis = Math.min(
-                shoulder.visibility ?? 0.8,
-                elbow.visibility ?? 0.8,
-                wrist.visibility ?? 0.8
-              );
-              setConfidence(Math.round(vis * 100));
-
-              if (vis > 0.5) {
-                const angle = calculateAngle(shoulder, elbow, wrist);
-                if (angle > 145) {
-                  stageRef.current = "down";
-                  setStageLabel("Extended");
-                } else if (angle < 55 && stageRef.current === "down") {
-                  const now = Date.now();
-                  if (now - lastRepTimeRef.current > 700) {
-                    stageRef.current = "up";
-                    lastRepTimeRef.current = now;
-                    setStageLabel("Rep counted");
-                    onRepDetected();
-                  }
-                }
-              }
-            } else {
-              // Squat: Right hip (24), knee (26), ankle (28)
-              const hip = landmarks[24];
-              const knee = landmarks[26];
-              const ankle = landmarks[28];
-              const vis = Math.min(
-                hip.visibility ?? 0.8,
-                knee.visibility ?? 0.8,
-                ankle.visibility ?? 0.8
-              );
-              setConfidence(Math.round(vis * 100));
-
-              if (vis > 0.5) {
-                const angle = calculateAngle(hip, knee, ankle);
-                if (angle < 105) {
-                  stageRef.current = "down";
-                  setStageLabel("Bottom");
-                } else if (angle > 160 && stageRef.current === "down") {
-                  const now = Date.now();
-                  if (now - lastRepTimeRef.current > 800) {
-                    stageRef.current = "up";
-                    lastRepTimeRef.current = now;
-                    setStageLabel("Rep counted");
-                    onRepDetected();
-                  }
-                }
-              }
+      const { points, begins, ends } = JOINTS[exercise];
+      let started = false;
+      let lastRep = 0;
+      const look = () => {
+        if (stopped) return landmarker.close();
+        if (el.readyState >= 2) {
+          const body = landmarker.detectForVideo(el, performance.now()).landmarks?.[0];
+          const joint = points.map((p) => body?.[p]);
+          const visible = joint.every((p) => p && (p.visibility ?? 1) > 0.5);
+          setSeen(visible);
+          if (visible) {
+            const angle = angleAt(joint[0]!, joint[1]!, joint[2]!);
+            if (begins(angle)) started = true;
+            else if (ends(angle) && started && Date.now() - lastRep > MIN_MS_BETWEEN_REPS) {
+              started = false;
+              lastRep = Date.now();
+              latest.current();
             }
-          } else {
-            setConfidence(0);
-            setStageLabel("No pose");
           }
         }
-
-        rafRef.current = requestAnimationFrame(detectLoop);
+        frame = requestAnimationFrame(look);
       };
-
-      rafRef.current = requestAnimationFrame(detectLoop);
-    } catch (err) {
-      stopCamera();
-      setInitializing(false);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Camera pose tracking unavailable. Use manual rep tracking."
-      );
+      look();
+    } catch {
+      stopRef.current?.();
+      setStatus("off");
+      setError("The camera could not start. Allow it in your browser, or count with the button.");
     }
   }
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#212320] p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-xs font-medium text-white">
-            Camera Pose Tracking (Local Only)
-          </p>
-          <p className="text-[11px] text-[#A7AAA2]">
-            Supports Bicep Curls & Bodyweight Squats. Video never leaves your
-            device.
-          </p>
-        </div>
-
-        {active ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={stopCamera}
-            className="border-white/20 bg-transparent text-white hover:bg-white/10"
-          >
-            <CameraOff className="h-3.5 w-3.5" />
-            Stop Camera
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="accent"
-            size="sm"
-            onClick={startCamera}
-            disabled={initializing}
-          >
-            {initializing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Camera className="h-3.5 w-3.5" />
-            )}
-            {initializing ? "Loading Pose Model..." : "Enable Camera Tracking"}
-          </Button>
-        )}
+    <div className="space-y-3 border-t-2 border-dashed border-edge pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-52 flex-1">
+          <span className="font-bold">Count with the camera.</span>{" "}
+          <span className="text-muted">
+            {status === "on"
+              ? seen
+                ? "I can see you. Go."
+                : "Step back so I can see your right side."
+              : "The video never leaves your phone."}
+          </span>
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={status === "starting"}
+          onClick={() => {
+            if (status === "on") {
+              stopRef.current?.();
+              setStatus("off");
+            } else {
+              void start();
+            }
+          }}
+        >
+          {status === "on" ? <CameraOff aria-hidden /> : <Camera aria-hidden />}
+          {status === "on" ? "Stop camera" : status === "starting" ? "Starting..." : "Use camera"}
+        </Button>
       </div>
-
       {error && (
-        <p className="rounded-lg bg-[#E45C5C]/15 px-3 py-2 text-xs text-[#f59d9d]">
+        <p role="alert" className="font-bold">
           {error}
         </p>
       )}
-
-      <div className={active ? "grid grid-cols-1 gap-3 sm:grid-cols-3" : "hidden"}>
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className="h-36 w-full rounded-lg bg-black object-cover sm:col-span-2"
-        />
-        <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#171917] p-3 text-xs">
-          <div>
-            <p className="text-[#A7AAA2]">Confidence</p>
-            <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-[#D5F16A]">
-              {confidence !== null ? `${confidence}%` : "—"}
-            </p>
-          </div>
-          <div>
-            <p className="text-[#A7AAA2]">State</p>
-            <p className="mt-0.5 font-medium text-white">{stageLabel}</p>
-          </div>
-        </div>
-      </div>
+      <video
+        ref={video}
+        playsInline
+        muted
+        aria-label="Your camera"
+        className={
+          status === "off"
+            ? "hidden"
+            : "aspect-video w-full -scale-x-100 rounded-tile border-2 border-edge object-cover"
+        }
+      />
     </div>
   );
 }

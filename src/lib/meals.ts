@@ -70,6 +70,15 @@ export function plateTotals(meals: LoggedMeal[]) {
   };
 }
 
+/** How many portions of each food are on today's plates, by id. */
+export function servingsEaten(meals: LoggedMeal[]) {
+  const counts: Record<string, number> = {};
+  for (const item of meals.flatMap((m) => m.items)) {
+    counts[item.id] = (counts[item.id] ?? 0) + item.qty;
+  }
+  return counts;
+}
+
 /** Adds to a meal, merging with the same item if it is already on the plate. */
 export function addToMeals(meals: LoggedMeal[], slot: MealSlot, item: PlateItem): LoggedMeal[] {
   const others = meals.filter((m) => m.name !== slot);
@@ -119,4 +128,28 @@ export function proteinTarget(saved?: string | null, weightKg?: string | null) {
   if (own > 0) return own;
   const weight = parseFloat(weightKg ?? "");
   return weight > 0 ? Math.round((weight * 1.6) / 5) * 5 : null;
+}
+
+export interface DietPlan {
+  id: string;
+  calories: string;
+  protein: string;
+  meals: Array<{ name: string; time?: string; items: string[]; protein?: string }>;
+}
+
+/** Picks the newest record that is a plan, and drops anything odd in its JSON. */
+export function toDietPlan(
+  records: Array<{ id: string; calories: string; protein: string; dietType: string | null; meals: unknown }>
+): DietPlan | null {
+  const record = records.find((r) => r.dietType !== MESS_LOG);
+  if (!record) return null;
+  const meals = Array.isArray(record.meals) ? (record.meals as DietPlan["meals"]) : [];
+  return {
+    id: record.id,
+    calories: record.calories,
+    protein: record.protein,
+    meals: meals
+      .filter((m) => m && typeof m.name === "string")
+      .map((m) => ({ ...m, items: (m.items ?? []).filter((i) => typeof i === "string") })),
+  };
 }

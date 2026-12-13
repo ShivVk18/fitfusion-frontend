@@ -179,8 +179,8 @@ export function VoiceTimer({
           {running ? <Pause aria-hidden /> : <Play aria-hidden />}
           {running ? "Pause" : done ? "Go again" : started ? "Resume" : "Start"}
         </Button>
-        <Button variant="outline" onClick={timer.reset} disabled={!started}>
-          <RotateCcw aria-hidden /> Reset
+        <Button variant="outline" onClick={timer.reset} disabled={!started} className="max-sm:px-3.5">
+          <RotateCcw aria-hidden /> <span className="max-sm:sr-only">Reset</span>
         </Button>
         {!full && (
           <Button

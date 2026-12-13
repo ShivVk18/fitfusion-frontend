@@ -10,6 +10,11 @@ export function istDay(daysAgo = 0, now = Date.now()) {
   return new Date(now + IST_OFFSET_MS - daysAgo * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** The hour in India right now, 0 to 23. */
+export function istHour(now = Date.now()) {
+  return new Date(now + IST_OFFSET_MS).getUTCHours();
+}
+
 /** Whole days from `a` to `b`, both YYYY-MM-DD. */
 export function daysBetween(a: string, b: string) {
   return Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS);

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/auth";
-import { AppShell } from "@/components/layout/AppShell";
+import { AppShell } from "@/components/app/AppShell";
 
-export default async function DashboardLayout({
+export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -12,5 +12,5 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  return <AppShell user={user}>{children}</AppShell>;
+  return <AppShell userId={user.id}>{children}</AppShell>;
 }
