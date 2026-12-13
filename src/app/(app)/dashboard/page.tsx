@@ -146,19 +146,19 @@ export default async function TodayPage() {
       )}
 
       <div className="grid gap-4 bento:grid-cols-4">
-        <Rise index={0} className="bento:row-span-2">
+        <Rise quick index={0} className="bento:row-span-2">
           <WorkoutCard workout={data.workout} doneToday={data.doneToday} />
         </Rise>
-        <Rise index={1} className="min-w-0 bento:col-span-2 bento:row-span-2">
+        <Rise quick index={1} className="min-w-0 bento:col-span-2 bento:row-span-2">
           <VoiceTimer preset={timerPreset(data.workout)} className="h-full" />
         </Rise>
-        <Rise index={2}>
+        <Rise quick index={2}>
           <ProteinCard eaten={data.eaten.protein} target={data.proteinTarget} />
         </Rise>
-        <Rise index={3}>
+        <Rise quick index={3}>
           <BudgetCard addOnSpend={data.addOnSpend} />
         </Rise>
-        <Rise index={0} className="min-w-0 bento:col-span-2">
+        <Rise quick index={0} className="min-w-0 bento:col-span-2">
           <PlateCard
             mealLog={data.mealLog}
             slot={slotForHour(istHour())}
@@ -166,7 +166,7 @@ export default async function TodayPage() {
             addOnSpend={data.addOnSpend}
           />
         </Rise>
-        <Rise index={1} className="min-w-0 bento:col-span-2">
+        <Rise quick index={1} className="min-w-0 bento:col-span-2">
           <Card as="section" className="flex h-full flex-col">
             <div className="flex items-baseline justify-between gap-3">
               <CardTitle>Weekly volume</CardTitle>
@@ -189,10 +189,10 @@ export default async function TodayPage() {
             )}
           </Card>
         </Rise>
-        <Rise index={0} className="min-w-0 bento:col-span-2">
+        <Rise quick index={0} className="min-w-0 bento:col-span-2">
           <CoachCard lastChat={data.lastChat} addOnSpend={data.addOnSpend} />
         </Rise>
-        <Rise index={1}>
+        <Rise quick index={1}>
           <Card as="section" className="h-full">
             <h2 className="label-mono font-mono">Streak</h2>
             <p className="my-3 font-display text-5xl leading-none">
@@ -202,7 +202,7 @@ export default async function TodayPage() {
           </Card>
         </Rise>
         {!menuScanEnabled && (
-          <Rise index={2}>
+          <Rise quick index={2}>
             <Card as="section" tone="dashed" className="flex h-full flex-col items-start">
               <Camera className="size-7" aria-hidden />
               <CardTitle className="mt-4">Menu scan</CardTitle>

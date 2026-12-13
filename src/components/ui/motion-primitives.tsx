@@ -9,18 +9,21 @@ const EASE = [0.2, 0.7, 0.2, 1] as const;
 export function Rise({
   children,
   index = 0,
+  quick = false,
   className,
 }: {
   children: React.ReactNode;
   index?: number;
+  /** For screens people open many times a day, where a slow fade feels like loading. */
+  quick?: boolean;
   className?: string;
 }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: quick ? 8 : 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.85, delay: index * 0.065, ease: EASE }}
+      transition={{ duration: quick ? 0.2 : 0.85, delay: index * (quick ? 0.02 : 0.065), ease: EASE }}
       className={className}
     >
       {children}
@@ -34,12 +37,15 @@ export function SegmentedBar({
   max,
   segments = 12,
   label,
+  still = false,
   className,
 }: {
   value: number;
   max: number;
   segments?: number;
   label: string;
+  /** Shows the filled blocks straight away, without the fill animation. */
+  still?: boolean;
   className?: string;
 }) {
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
@@ -59,7 +65,8 @@ export function SegmentedBar({
           key={i}
           className="relative flex-1 overflow-hidden rounded-[4px] border-2 border-edge bg-soft"
         >
-          {i < filled && (
+          {i < filled && still && <span className="absolute inset-0 bg-volt" />}
+          {i < filled && !still && (
             <m.span
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
