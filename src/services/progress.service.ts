@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { istDay } from "@/lib/dates";
 
 export interface ProgressEntry {
   id: string;
@@ -99,39 +100,39 @@ export const generateBasicRecommendations = (progress: ProgressEntry[]) => {
   const recs: string[] = [];
   if (trend === "Increasing") {
     recs.push(
-      "Weight is trending upwards. Adjust caloric balance based on your bulking or cutting goal."
+      "Your weight is going up. Good if you want to gain, otherwise eat a little less."
     );
   } else if (trend === "Decreasing") {
     recs.push(
-      "Steady fat loss rate detected. Keep up your current daily activity and deficit."
+      "Your weight is going down. Keep doing what you are doing if that is the goal."
     );
   } else {
     recs.push(
-      "Weight is maintaining stable. Ideal phase for progressive overload strength gains."
+      "Your weight is steady. Try adding a little to your lifts."
     );
   }
 
   if (weeklyChange > 0.75) {
     recs.push(
-      "Weekly weight change > 0.75kg/week. Slow down slightly for lean muscle preservation."
+      "You are gaining more than 0.75 kg a week. Slow down a little."
     );
   } else if (weeklyChange < -0.75) {
     recs.push(
-      "Weight drop rate is aggressive. Ensure protein intake remains high to protect muscle mass."
+      "You are losing weight fast. Eat enough protein so you don't lose muscle."
     );
   }
 
   if (plateau) {
     recs.push(
-      "Weight plateau detected over recent logs. Consider a minor refeed day or deload week."
+      "Your weight has not changed lately. Change one thing in your food this week."
     );
   }
 
   if (strength.chestTrend === "Increasing") {
-    recs.push("Chest measurements are advancing upward continuously.");
+    recs.push("Your chest is growing.");
   }
   if (strength.bicepsTrend === "Increasing") {
-    recs.push("Arm circumference shows steady hypertrophic growth.");
+    recs.push("Your arms are growing.");
   }
 
   return recs;
@@ -155,7 +156,7 @@ export const progressService = {
       date?: string;
     }
   ) {
-    const entryDate = data.date || new Date().toISOString().split("T")[0];
+    const entryDate = data.date || istDay();
     return prisma.progress.create({
       data: {
         userId,

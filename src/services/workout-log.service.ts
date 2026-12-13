@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { istDay } from "@/lib/dates";
 import { ApiError } from "@/lib/api-response";
 
 export interface LogWorkoutInput {
@@ -24,7 +25,7 @@ export interface LogWorkoutInput {
 
 export const workoutLogService = {
   async logWorkout(userId: string, logData: LogWorkoutInput) {
-    const logDate = logData.date || new Date().toISOString().split("T")[0];
+    const logDate = logData.date || istDay();
     const rawExercises = logData.exercises || logData.exercise || [];
 
     const existingLog = await prisma.workoutLog.findFirst({

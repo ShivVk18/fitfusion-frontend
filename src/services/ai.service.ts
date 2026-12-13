@@ -8,9 +8,21 @@ import {
   dietPlanPrompt,
   recoveryAdvicePrompt,
   aiChatPrompt,
+  coachInstruction,
+  type CoachBudget,
   type UserPromptProfile,
   type DietPreferencesInput,
 } from "./prompts";
+import { ApiError } from "@/lib/api-response";
+import type { TodayData } from "./today.service";
+
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+function geminiClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
+  return new GoogleGenAI({ apiKey });
+}
 
 function extractJson<T = Record<string, unknown>>(text: string): T {
   const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
@@ -29,14 +41,8 @@ function extractJson<T = Record<string, unknown>>(text: string): T {
 async function callGeminiJson<T = Record<string, unknown>>(
   promptText: string
 ): Promise<T> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not configured");
-  }
-  const ai = new GoogleGenAI({ apiKey });
-
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
+  const response = await geminiClient().models.generateContent({
+    model: MODEL,
     contents: promptText,
     config: {
       systemInstruction: SYSTEM_INSTRUCTION,
@@ -81,14 +87,15 @@ export const aiService = {
     let result: Record<string, unknown>;
     try {
       result = await callGeminiJson(prompt);
-    } catch {
+    } catch (error) {
+      console.error("[AI] Using the standard answer instead:", error);
       result = {
-        plan_name: `${userProfile.fitnessGoal || "Strength"} Core Protocol`,
+        plan_name: `${daysPerWeek} Day Starter Plan`,
         split_type: daysPerWeek > 3 ? "Upper-Lower" : "Full Body",
         duration: "4 weeks",
         days: Array.from({ length: daysPerWeek }).map((_, i) => ({
-          day: `Day ${i + 1} - ${i % 2 === 0 ? "Upper Body Focus" : "Lower Body & Core"}`,
-          focus: i % 2 === 0 ? "Hypertrophy" : "Strength",
+          day: `Day ${i + 1} - ${i % 2 === 0 ? "Upper Body" : "Lower Body"}`,
+          focus: i % 2 === 0 ? "Chest, back, shoulders" : "Legs",
           exercises: [
             {
               name: i % 2 === 0 ? "Barbell Bench Press" : "Barbell Back Squat",
@@ -142,18 +149,19 @@ export const aiService = {
     let result: Record<string, unknown>;
     try {
       result = await callGeminiJson(prompt);
-    } catch {
+    } catch (error) {
+      console.error("[AI] Using the standard answer instead:", error);
       result = {
-        summary: `Current weight trend is ${progressStats?.weightTrend || "stable"}. Progress is tracking regularly.`,
+        summary: `Current weight trend is ${progressStats?.weightTrend || "stable"}. Keep logging once a week.`,
         plateauAnalysis: progressStats?.plateau
-          ? "Weight metrics show minimal fluctuation. Recommend adjusting volume."
-          : "No plateau detected.",
+          ? "Your weight has barely moved. Change one thing this week."
+          : "You are not stuck.",
         actionableTips: [
-          "Maintain daily protein target relative to body mass.",
-          "Focus on progressive overload by increasing weight or reps weekly.",
+          "Hit your protein target every day.",
+          "Add a little weight or one more rep each week.",
         ],
         recommendedAdjustments: {
-          workout: "Add 1 additional set to compound lifts",
+          workout: "Add one set to your main lifts",
           nutrition: "Increase daily protein intake by 10g",
         },
       };
@@ -178,46 +186,44 @@ export const aiService = {
     let result: Record<string, unknown>;
     try {
       result = await callGeminiJson(prompt);
-    } catch {
+    } catch (error) {
+      console.error("[AI] Using the standard answer instead:", error);
       result = {
-        calories: "2400",
-        protein: "165g",
-        carbs: "250g",
-        fats: "70g",
-        dietType: dietPreferences?.dietType || "Balanced High Protein",
-        goal: userProfile?.fitnessGoal || "Muscle Growth",
+        calories: "2200",
+        protein: "100g",
+        carbs: "290g",
+        fats: "65g",
+        dietType: dietPreferences?.dietType || "Vegetarian",
+        goal: userProfile?.fitnessGoal || "General Fitness",
+        // Vegan, so it is safe to show whatever the user eats.
         meals: [
           {
             name: "Breakfast",
-            time: "08:00 AM",
-            items: ["4 Egg Whites + 2 Whole Eggs", "1 Cup Oatmeal", "1 Banana"],
-            calories: "550",
-            protein: "38g",
+            time: "08:30 AM",
+            items: ["1 plate poha with peanuts", "1 katori moong sprouts", "1 banana"],
+            calories: "540",
+            protein: "20g",
           },
           {
             name: "Lunch",
             time: "01:00 PM",
-            items: [
-              "200g Grilled Chicken Breast",
-              "1.5 Cups Rice",
-              "Steamed Broccoli",
-            ],
-            calories: "650",
-            protein: "52g",
+            items: ["3 rotis", "1 katori rajma", "1 katori rice", "Salad"],
+            calories: "690",
+            protein: "23g",
           },
           {
-            name: "Pre-Workout Snack",
-            time: "04:30 PM",
-            items: ["1 Scoop Whey Protein", "1 Apple", "15g Almonds"],
-            calories: "300",
-            protein: "28g",
+            name: "Snacks",
+            time: "05:00 PM",
+            items: ["50g roasted chana", "1 fistful peanuts"],
+            calories: "355",
+            protein: "17g",
           },
           {
             name: "Dinner",
-            time: "08:00 PM",
-            items: ["200g Lean Protein", "Sweet Potato", "Mixed Salad"],
-            calories: "650",
-            protein: "45g",
+            time: "08:30 PM",
+            items: ["3 rotis", "1 katori dal", "50g soya chunks, soaked"],
+            calories: "630",
+            protein: "42g",
           },
         ],
       };
@@ -251,7 +257,8 @@ export const aiService = {
     let result: Record<string, unknown>;
     try {
       result = await callGeminiJson(prompt);
-    } catch {
+    } catch (error) {
+      console.error("[AI] Using the standard answer instead:", error);
       result = {
         recoveryScoreCategory:
           (recoveryMetrics?.latestScore ?? 80) >= 75
@@ -259,15 +266,15 @@ export const aiService = {
             : "Needs Attention",
         readinessStatus:
           (recoveryMetrics?.latestScore ?? 80) >= 70
-            ? "High intensity training ready"
-            : "Active recovery & light session recommended",
+            ? "Ready to train"
+            : "Keep it light today",
         sleepAdvice:
-          "Aim for 7.5 - 8.5 hours of uninterrupted sleep in a dark, cool room.",
+          "Aim for 7 to 8 hours. Keep the phone away from the bed.",
         nutritionAdvice:
-          "Drink at least 3 liters of water daily and replenish electrolytes post-workout.",
+          "Keep a water bottle with you and finish it 3 times a day.",
         recommendations: [
-          "Perform 10-15 minutes of light mobility work before bedtime.",
-          "Keep hydration consistent throughout the day.",
+          "Stretch for 10 minutes before bed.",
+          "Take a short walk after dinner.",
         ],
       };
     }
@@ -292,13 +299,11 @@ export const aiService = {
     let result: Record<string, unknown>;
     try {
       result = await callGeminiJson(prompt);
-    } catch {
+    } catch (error) {
+      console.error("[AI] Using the standard answer instead:", error);
       result = {
-        reply: `I reviewed your question about "${userMessage}". For optimal results, align your training volume with your recovery and protein intake, and prioritize 7-8 hours of sleep.`,
-        suggestedActions: [
-          "Track today's workout log",
-          "Log daily hydration level",
-        ],
+        reply: "I can't reach the AI right now, so I can't answer that properly. Please try again in a minute.",
+        suggestedActions: [],
       };
     }
 
@@ -310,6 +315,72 @@ export const aiService = {
       result as Prisma.InputJsonValue
     );
     return result;
+  },
+
+  /**
+   * Streams a reply built on the user's own logs. Throws before the first word
+   * if Gemini is unreachable, so the caller can send a proper error.
+   */
+  async streamChat(
+    userId: string,
+    data: TodayData,
+    message: string,
+    budget?: CoachBudget
+  ): Promise<ReadableStream<Uint8Array>> {
+    const earlier = await prisma.aIHistory.findMany({
+      where: { userId, requestType: "CHAT" },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+    });
+    const contents = earlier.reverse().flatMap((turn) => {
+      const asked = (turn.requestData as { userMessage?: string } | null)?.userMessage;
+      const reply = (turn.responseData as { reply?: string } | null)?.reply;
+      return asked && reply
+        ? [
+            { role: "user", parts: [{ text: asked }] },
+            { role: "model", parts: [{ text: reply }] },
+          ]
+        : [];
+    });
+
+    let chunks: AsyncIterator<{ text?: string }>;
+    let first: IteratorResult<{ text?: string }>;
+    try {
+      const stream = await geminiClient().models.generateContentStream({
+        model: MODEL,
+        contents: [...contents, { role: "user", parts: [{ text: message }] }],
+        config: {
+          systemInstruction: coachInstruction(data, message, budget),
+          temperature: 0.6,
+          maxOutputTokens: 1500,
+        },
+      });
+      chunks = stream[Symbol.asyncIterator]();
+      first = await chunks.next();
+    } catch (error) {
+      console.error("[AI] Chat failed:", error);
+      throw new ApiError(503, "The coach is busy right now. Please try again in a minute.");
+    }
+
+    const encoder = new TextEncoder();
+    return new ReadableStream({
+      async start(controller) {
+        let reply = "";
+        try {
+          for (let part = first; !part.done; part = await chunks.next()) {
+            const text = part.value.text ?? "";
+            reply += text;
+            controller.enqueue(encoder.encode(text));
+          }
+          // Saved before closing, so a reload right after the reply still shows it.
+          if (reply) await saveAiHistory(userId, "CHAT", message, { userMessage: message }, { reply });
+          controller.close();
+        } catch (error) {
+          console.error("[AI] Chat stopped midway:", error);
+          controller.error(error);
+        }
+      },
+    });
   },
 
   async getAiHistory(userId: string) {

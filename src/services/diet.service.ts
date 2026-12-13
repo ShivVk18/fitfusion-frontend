@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { istDay } from "@/lib/dates";
 import { ApiError } from "@/lib/api-response";
 import type { Prisma } from "../../prisma/generated/client";
 
@@ -18,7 +19,7 @@ export interface DietInput {
 
 export const dietService = {
   async createDiet(userId: string, dietData: DietInput) {
-    const entryDate = dietData.date || new Date().toISOString().split("T")[0];
+    const entryDate = dietData.date || istDay();
 
     return prisma.diet.create({
       data: {
@@ -44,7 +45,7 @@ export const dietService = {
   },
 
   async getTodayDiet(userId: string) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = istDay();
     const diet = await prisma.diet.findFirst({
       where: { userId, date: today },
     });

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { notMessLog } from "./today.service";
 
 export const analyticsService = {
   async getOverview(userId: string) {
@@ -16,7 +17,7 @@ export const analyticsService = {
         take: 10,
       }),
       prisma.diet.findFirst({
-        where: { userId },
+        where: { userId, ...notMessLog },
         orderBy: { createdAt: "desc" },
       }),
     ]);

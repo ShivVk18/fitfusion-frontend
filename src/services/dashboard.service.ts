@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { istDay, trainingStreak } from "@/lib/dates";
 import { progressService } from "./progress.service";
+import { notMessLog } from "./today.service";
 
 export const dashboardService = {
   async getDashboardData(userId: string) {
@@ -45,7 +47,7 @@ export const dashboardService = {
         take: 1,
       }),
       prisma.diet.findFirst({
-        where: { userId },
+        where: { userId, ...notMessLog },
         orderBy: { createdAt: "desc" },
       }),
       prisma.aIHistory.findFirst({
@@ -74,26 +76,7 @@ export const dashboardService = {
       Math.round((weeklyWorkouts / Math.max(1, targetDaysPerWeek)) * 100)
     );
 
-    let streak = 0;
-    const sortedLogDates = Array.from(
-      new Set(userWorkoutLogs.map((l) => l.date))
-    ).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-
-    if (sortedLogDates.length > 0) {
-      let currentCheck = new Date();
-      for (const dateStr of sortedLogDates) {
-        const logDate = new Date(dateStr);
-        const diffDays = Math.floor(
-          (currentCheck.getTime() - logDate.getTime()) / (1000 * 60 * 60 * 24)
-        );
-        if (diffDays <= 1) {
-          streak++;
-          currentCheck = logDate;
-        } else {
-          break;
-        }
-      }
-    }
+    const streak = trainingStreak(userWorkoutLogs.map((l) => l.date));
 
     const startingWeight =
       user?.weight ||
@@ -118,7 +101,7 @@ export const dashboardService = {
     const latestRecovery = recoveryHistory.length > 0 ? recoveryHistory[0] : null;
 
     let aiRecommendation =
-      "Consistency is key. Keep tracking workouts and maintain proper post-exercise hydration.";
+      "Log your next workout and drink enough water after it.";
     const respData = latestAIHistory?.responseData as
       | { recommendations?: string | string[] }
       | null
@@ -133,10 +116,11 @@ export const dashboardService = {
 
     // Build weekly activity series from actual workout logs for the last 7 days
     const weeklySeries = Array.from({ length: 7 }).map((_, idx) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - idx));
-      const iso = d.toISOString().split("T")[0];
-      const dayLabel = d.toLocaleDateString("en-US", { weekday: "short" });
+      const iso = istDay(6 - idx);
+      const dayLabel = new Date(iso).toLocaleDateString("en-US", {
+        weekday: "short",
+        timeZone: "UTC",
+      });
       const dayLogs = userWorkoutLogs.filter((l) => l.date === iso);
       const mins = dayLogs.reduce(
         (acc, l) => acc + (parseInt(l.duration || "0", 10) || 45),

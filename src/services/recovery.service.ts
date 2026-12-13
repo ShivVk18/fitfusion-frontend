@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { istDay } from "@/lib/dates";
 
 export function calculateRecoveryScore({
   sleepHours = 7,
@@ -44,7 +45,7 @@ export const recoveryService = {
     }
   ) {
     const entryDate =
-      recoveryData.date || new Date().toISOString().split("T")[0];
+      recoveryData.date || istDay();
     const score = calculateRecoveryScore(recoveryData);
 
     return prisma.recovery.create({
@@ -83,7 +84,7 @@ export const recoveryService = {
         avgSoreness: 3,
         status: "Optimal",
         recommendation:
-          "Good default recovery baseline. Keep tracking daily metrics.",
+          "No check-ins yet. Do your first one today.",
       };
     }
 
@@ -96,16 +97,16 @@ export const recoveryService = {
 
     let status = "Optimal";
     let recommendation =
-      "Your recovery is on track. Great sleep and hydration balance.";
+      "You are recovering well.";
 
     if (latest.recoveryScore < 50) {
       status = "Poor";
       recommendation =
-        "High fatigue & stress detected. Consider an active recovery day or extra sleep.";
+        "You look tired. Take a rest day and sleep early.";
     } else if (latest.recoveryScore < 75) {
       status = "Moderate";
       recommendation =
-        "Recovery is moderate. Focus on proper post-workout nutrition and hydration.";
+        "You are a bit tired. Keep today's workout light.";
     }
 
     return {

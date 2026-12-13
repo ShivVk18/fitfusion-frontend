@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DISHES, cheapestAddOn, rankSources, searchDishes } from "./food.ts";
 import { daysBetween, istDay, trainingStreak } from "./dates.ts";
+import { isHinglish } from "./hinglish.ts";
+import { addToMeals, parseMeals, plateTotals, proteinTarget, removeFromMeals, toPlateItem } from "./meals.ts";
 import { findPlateaus } from "./plateau.ts";
 import { recoveryVerdict } from "./recovery.ts";
 import { buildSplits } from "./splits.ts";
@@ -112,4 +114,30 @@ test("every mode builds, ends, and lists its lines", () => {
     assert.ok(planSeconds(plan) > 0);
     assert.equal(planLines(plan, "every").at(-1), "Great work");
   }
+});
+
+test("Hinglish is told apart from English", () => {
+  for (const t of ["aaj kitna protein hua?", "bhai bench kaise badhau", "आज क्या खाऊं", "kya khau"]) {
+    assert.ok(isHinglish(t), t);
+  }
+  for (const t of ["How much protein do I need?", "My main lift is stuck", "Bench press tips"]) {
+    assert.ok(!isHinglish(t), t);
+  }
+});
+
+test("plates add up, merge and remove", () => {
+  const egg = DISHES.find((d) => d.id === "egg-boiled")!;
+  let meals = addToMeals([], "Dinner", toPlateItem(egg, egg.portion, 2, 7));
+  meals = addToMeals(meals, "Dinner", toPlateItem(egg, egg.portion, 1, 7));
+  assert.equal(meals[0].items.length, 1);
+  assert.deepEqual([plateTotals(meals).protein, plateTotals(meals).cost], [18, 21]);
+  assert.deepEqual(removeFromMeals(meals, "Dinner", 0), []);
+  // Old AI meal plans stored items as plain strings under other names.
+  assert.deepEqual(parseMeals([{ name: "Pre-Workout Snack", items: ["x"] }]), []);
+});
+
+test("protein target prefers the saved number", () => {
+  assert.equal(proteinTarget("150g", "70"), 150);
+  assert.equal(proteinTarget(null, "70"), 110);
+  assert.equal(proteinTarget(null, null), null);
 });
