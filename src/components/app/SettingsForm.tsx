@@ -89,7 +89,7 @@ export function SettingsForm({ initial }: { initial: ProfileForm }) {
           </Field>
         </div>
         <p className="mt-5">
-          <Link href="/programs" className="font-bold underline underline-offset-4">
+          <Link href="/programs" className="font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
             Change your gym equipment
           </Link>
         </p>
@@ -124,7 +124,7 @@ export function SettingsForm({ initial }: { initial: ProfileForm }) {
         </div>
       </Card>
 
-      <Button type="submit" size="lg" disabled={saving}>
+      <Button type="submit" disabled={saving}>
         {saving ? "Saving..." : "Save changes"}
       </Button>
     </form>

@@ -28,14 +28,14 @@ export default async function RecoveryPage() {
       <RecoveryCheckIn todaysVerdict={today ? recoveryVerdict(today) : null} />
       {recent.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-3xl">Last check-ins</h2>
-          <ul className="tile mt-5 divide-y-2 divide-dashed divide-soft px-5">
+          <h2 className="text-2xl">Last check-ins</h2>
+          <ul className="mt-5 divide-y divide-line rounded-card bg-card px-6">
             {recent.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-4 py-3.5">
                 <span className="num text-sm">
                   {formatDay(entry.date, { weekday: "short", day: "numeric", month: "short" })}
                 </span>
-                <span className="font-bold">{VERDICTS[recoveryVerdict(entry)].title}</span>
+                <span className="font-semibold">{VERDICTS[recoveryVerdict(entry)].title}</span>
               </li>
             ))}
           </ul>

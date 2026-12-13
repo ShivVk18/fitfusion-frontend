@@ -55,7 +55,7 @@ export function Features() {
       <h2 className={heading}>Made for mess food and basic gyms</h2>
       <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Rise className="md:col-span-2 md:row-span-2">
-          <Card as="article" tone="volt" className="flex h-full flex-col sm:p-8">
+          <Card as="article" tone="sky" className="flex h-full flex-col sm:p-8">
             <div className="flex items-center gap-3">
               <Utensils className="size-7" aria-hidden />
               <h3 className="text-4xl sm:text-5xl">Mess meal builder</h3>
@@ -67,15 +67,15 @@ export function Features() {
             <ul className="mt-auto grid grid-cols-2 gap-3 pt-8" aria-label="Sample plate">
               {LUNCH.map((dish) => (
                 <li key={dish.id} className="tile p-3.5">
-                  <p className="font-bold">{dish.name}</p>
+                  <p className="font-semibold">{dish.name}</p>
                   <p className="num mt-1 text-sm">{dish.protein}g protein</p>
                 </li>
               ))}
-              <li className="col-span-2 flex items-center justify-between gap-3 rounded-tile bg-[#111] p-4 text-[#F1F1EA]">
-                <span className="font-bold">
+              <li className="col-span-2 flex items-center justify-between gap-3 rounded-tile bg-night p-4 text-white">
+                <span className="font-semibold">
                   + {ADD_ON.source.name}, {ADD_ON.source.serving}
                 </span>
-                <span className="num font-bold whitespace-nowrap">
+                <span className="num font-semibold whitespace-nowrap">
                   {LUNCH_TOTAL}g → {LUNCH_TOTAL + ADD_ON.protein}g for ₹{ADD_ON.cost}
                 </span>
               </li>
@@ -94,7 +94,7 @@ export function Features() {
                 first download.
               </p>
             </div>
-            <p aria-hidden className="num text-6xl font-bold sm:text-7xl">
+            <p aria-hidden className="num text-6xl font-semibold sm:text-7xl">
               0:45
             </p>
           </Card>
@@ -107,7 +107,7 @@ export function Features() {
             <p className="mt-3 text-muted">Cheapest protein first, at prices you set.</p>
             <ol className="mt-4 space-y-2">
               {CHEAPEST.map((source) => (
-                <li key={source.id} className="flex justify-between gap-2 text-sm font-bold">
+                <li key={source.id} className="flex justify-between gap-2 text-sm font-semibold">
                   {source.name}
                   <span className="num">₹{source.costPerGram.toFixed(2)}/g</span>
                 </li>
@@ -131,7 +131,7 @@ export function Features() {
             <Card as="article" tone="dashed" className="h-full">
               <div className="flex items-start justify-between gap-2">
                 <Camera className="size-7" aria-hidden />
-                <Badge variant="volt">Coming soon</Badge>
+                <Badge variant="lime">Coming soon</Badge>
               </div>
               <h3 className="mt-4 text-3xl">Menu photo scan</h3>
               <p className="mt-3 text-muted">
@@ -168,8 +168,8 @@ export function HowItWorks() {
         {STEPS.map((step, i) => (
           <li key={step.title}>
             <Rise index={i} className="h-full">
-              <Card tone={i === STEPS.length - 1 ? "volt" : "card"} className="h-full sm:p-8">
-                <p aria-hidden className="text-stroke font-display text-8xl leading-none sm:text-9xl">
+              <Card tone={i === STEPS.length - 1 ? "sky" : "card"} className="h-full sm:p-8">
+                <p aria-hidden className="text-stroke text-8xl leading-none sm:text-9xl">
                   0{i + 1}
                 </p>
                 <h3 className="mt-8 text-3xl">{step.title}</h3>
@@ -188,7 +188,7 @@ export function WhyFree() {
     <section id="free" className="band-black mt-12 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <h2 className="text-[clamp(4rem,15vw,11rem)]">
-          ₹0. <span className="text-volt">Forever.</span>
+          ₹0. <span className="text-lime">Forever.</span>
         </h2>
         <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <p className="max-w-[52ch] text-lg font-medium text-muted">
@@ -196,7 +196,7 @@ export function WhyFree() {
             That keeps our costs tiny, so there is nothing to sell you. No plans,
             no ads, no card.
           </p>
-          <Link href="/register" className={buttonVariants({ size: "lg", className: "shrink-0" })}>
+          <Link href="/register" className={buttonVariants({ className: "shrink-0" })}>
             Start free →
           </Link>
         </div>

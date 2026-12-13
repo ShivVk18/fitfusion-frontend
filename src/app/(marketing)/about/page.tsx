@@ -24,7 +24,7 @@ export default function AboutPage() {
       </p>
       <p>It is free, and it will stay free.</p>
       <p className="pt-4">
-        <Link href="/register" className={buttonVariants({ size: "lg" })}>
+        <Link href="/register" className={buttonVariants()}>
           Start free →
         </Link>
       </p>

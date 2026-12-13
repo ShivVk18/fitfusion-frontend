@@ -51,7 +51,7 @@ export function PlanSection({
 
   return (
     <section aria-labelledby="plan-title">
-      <h2 id="plan-title" className="text-4xl sm:text-5xl">
+      <h2 id="plan-title" className="text-3xl">
         Your daily plan
       </h2>
       <div className="mt-6 grid items-start gap-4 bento:grid-cols-2">
@@ -168,7 +168,7 @@ export function PlanSection({
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 bento:grid-cols-4">
             {plan.meals.map((meal, i) => (
               <li key={`${meal.name}-${i}`} className="tile p-4">
-                <p className="flex justify-between gap-2 font-extrabold">
+                <p className="flex justify-between gap-2 font-semibold">
                   {meal.name} <span className="num">{meal.protein}</span>
                 </p>
                 <ul className="mt-2 space-y-1 text-sm">

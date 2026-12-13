@@ -46,9 +46,9 @@ export function RecoveryCheckIn({ todaysVerdict }: { todaysVerdict: Verdict | nu
   if (verdict) {
     const { title, advice } = VERDICTS[verdict];
     return (
-      <Card as="section" tone="volt" className="sm:p-8">
-        <p className="label-mono">Today&apos;s answer</p>
-        <p role="status" className="mt-3 font-display text-7xl leading-[0.95] uppercase sm:text-8xl">
+      <Card as="section" tone="sky" className="sm:p-10">
+        <p className="label">Today&apos;s answer</p>
+        <p role="status" className="big mt-5 text-7xl sm:text-8xl">
           {title}
         </p>
         <p className="mt-5 max-w-[50ch] text-lg font-medium">{advice}</p>
@@ -63,7 +63,7 @@ export function RecoveryCheckIn({ todaysVerdict }: { todaysVerdict: Verdict | nu
     <div className="grid gap-4 sm:grid-cols-2" aria-busy={saving}>
       {RECOVERY_TAPS.map((tap) => (
         <Card as="section" key={tap.key}>
-          <h2 className="text-2xl">{tap.question}</h2>
+          <h2 className="text-xl">{tap.question}</h2>
           <div role="group" aria-label={tap.question} className="mt-5 grid grid-cols-3 gap-2">
             {tap.options.map((option) => {
               const chosen = answers[tap.key] === option.value;
@@ -75,8 +75,8 @@ export function RecoveryCheckIn({ todaysVerdict }: { todaysVerdict: Verdict | nu
                   aria-pressed={chosen}
                   onClick={() => void answer(tap.key, option.value)}
                   className={cn(
-                    "min-h-14 rounded-tile border-2 px-2 leading-tight font-bold",
-                    chosen ? "border-[#111] bg-volt text-[#111]" : "border-edge hover:bg-soft"
+                    "min-h-14 rounded-tile px-2 leading-tight",
+                    chosen ? "bg-ink text-bg" : "bg-chip hover:bg-line"
                   )}
                 >
                   {option.label}

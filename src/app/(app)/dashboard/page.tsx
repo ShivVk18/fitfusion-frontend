@@ -52,12 +52,12 @@ function WorkoutCard({ workout, doneToday }: Pick<TodayData, "workout" | "doneTo
   const { day, planId, planName } = workout;
   return (
     <Card as="section" className="flex h-full flex-col">
-      <p className="label-mono text-muted">{planName}</p>
+      <p className="label text-muted">{planName}</p>
       <CardTitle className="mt-2">{doneToday ? "Done for today" : day.day.replace(/^Day \d+\s*-\s*/, "")}</CardTitle>
-      <ul className="mt-5 flex-1 divide-y-2 divide-dashed divide-soft">
+      <ul className="mt-5 flex-1 divide-y divide-line">
         {day.exercises.map((exercise) => (
           <li key={exercise.id} className="flex items-baseline justify-between gap-3 py-3 first:pt-0">
-            <span className="leading-tight font-bold">{exercise.name}</span>
+            <span className="leading-tight font-semibold">{exercise.name}</span>
             <span className="num shrink-0 text-sm">
               {exercise.sets} × {exercise.reps}
             </span>
@@ -65,7 +65,7 @@ function WorkoutCard({ workout, doneToday }: Pick<TodayData, "workout" | "doneTo
         ))}
       </ul>
       {doneToday ? (
-        <p className="tile mt-5 flex items-center gap-2 p-3 font-bold">
+        <p className="tile mt-5 flex items-center gap-2 p-3 font-semibold">
           <Check className="size-5 shrink-0" aria-hidden /> Saved. Now eat and sleep.
         </p>
       ) : (
@@ -83,10 +83,10 @@ function WorkoutCard({ workout, doneToday }: Pick<TodayData, "workout" | "doneTo
 function ProteinCard({ eaten, target }: { eaten: number; target: number | null }) {
   return (
     <Card as="section" className="flex h-full flex-col">
-      <h2 className="label-mono font-mono">Protein</h2>
+      <h2 className="text-lg">Protein</h2>
       {target === null ? (
         <>
-          <p className="mt-3 font-display text-5xl leading-none">{eaten}G</p>
+          <p className="mt-3 text-5xl leading-none">{eaten}G</p>
           <p className="mt-3 text-muted">Add your weight and I&apos;ll work out your daily target.</p>
           <Link
             href="/settings"
@@ -97,7 +97,7 @@ function ProteinCard({ eaten, target }: { eaten: number; target: number | null }
         </>
       ) : (
         <>
-          <p className="mt-3 font-display text-5xl leading-none">
+          <p className="mt-3 text-5xl leading-none">
             {eaten}/{target}G
           </p>
           <SegmentedBar value={eaten} max={target} label="Protein eaten today, in grams" className="mt-4" />
@@ -121,14 +121,14 @@ export default async function TodayPage() {
     <>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="label-mono text-muted">
+          <p className="label text-muted">
             {formatDay(data.today, { weekday: "long", day: "numeric", month: "long" })}
           </p>
           <h1 className="mt-3 text-5xl [overflow-wrap:anywhere] sm:text-7xl">Let&apos;s go, {data.name}</h1>
         </div>
         <Link
           href="/recovery"
-          className="chip chip-volt min-h-12 px-5 text-sm underline-offset-4 hover:underline"
+          className="pill pill-lime min-h-12 px-5 text-sm underline-offset-4 hover:underline"
         >
           {data.verdict ? VERDICTS[data.verdict].chip : "How do you feel? Check in"}
         </Link>
@@ -138,7 +138,7 @@ export default async function TodayPage() {
         <section aria-label="Plateau alerts" className="mb-5 space-y-3">
           {data.plateaus.slice(0, 2).map((plateau) => (
             <div key={plateau.title} className="tile p-4">
-              <p className="font-extrabold">{plateau.title}</p>
+              <p className="font-semibold">{plateau.title}</p>
               <p className="mt-1">{plateau.fix}</p>
             </div>
           ))}
@@ -170,7 +170,7 @@ export default async function TodayPage() {
           <Card as="section" className="flex h-full flex-col">
             <div className="flex items-baseline justify-between gap-3">
               <CardTitle>Weekly volume</CardTitle>
-              <p className="num font-bold">{weekKilos.toLocaleString("en-IN")} kg</p>
+              <p className="num font-semibold">{weekKilos.toLocaleString("en-IN")} kg</p>
             </div>
             {weekKilos === 0 ? (
               <p className="mt-4 text-muted">
@@ -194,9 +194,9 @@ export default async function TodayPage() {
         </Rise>
         <Rise quick index={1}>
           <Card as="section" className="h-full">
-            <h2 className="label-mono font-mono">Streak</h2>
-            <p className="my-3 font-display text-5xl leading-none">
-              {data.streak} {data.streak === 1 ? "DAY" : "DAYS"}
+            <h2 className="text-lg">Streak</h2>
+            <p className="my-3 text-5xl leading-none">
+              {data.streak} {data.streak === 1 ? "day" : "days"}
             </p>
             <StreakGrid days={data.trainedDays} />
           </Card>
@@ -209,7 +209,7 @@ export default async function TodayPage() {
               <p className="mt-3 mb-5 flex-1 text-muted">
                 Click the mess menu, get your protein. No typing.
               </p>
-              <Badge variant="volt">Coming soon</Badge>
+              <Badge variant="lime">Coming soon</Badge>
             </Card>
           </Rise>
         )}

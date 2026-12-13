@@ -135,18 +135,18 @@ export function WorkoutsScreen({
         <div className="space-y-12">
           <section className="grid gap-5 sm:grid-cols-2 bento:grid-cols-3">
             {plans.map((plan, i) => (
-              <Card as="article" key={plan.id} tone={i === 0 ? "volt" : "card"} className="flex flex-col">
-                <p className="label-mono">
+              <Card as="article" key={plan.id} tone={i === 0 ? "sky" : "card"} className="flex flex-col">
+                <p className="label">
                   {i === 0 ? "Active plan" : plan.byAI ? "Made by AI" : "Saved"}
                 </p>
-                <CardTitle className="mt-2 text-3xl">{plan.name}</CardTitle>
+                <CardTitle className="mt-1">{plan.name}</CardTitle>
                 <p className="mt-2 mb-6 flex-1">
                   {plan.days} {plan.days === 1 ? "workout" : "workouts"}
                 </p>
                 <div className="flex gap-3">
                   <Link
                     href={`/workouts/active?planId=${plan.id}`}
-                    className={buttonVariants({ variant: i === 0 ? "ink" : "outline", className: "flex-1" })}
+                    className={buttonVariants({ variant: i === 0 ? "default" : "outline", className: "flex-1" })}
                   >
                     <Play aria-hidden /> Start
                   </Link>
@@ -211,15 +211,15 @@ export function WorkoutsScreen({
           </section>
 
           <section>
-            <h2 className="text-3xl">Finished workouts</h2>
+            <h2 className="text-2xl">Finished workouts</h2>
             {sessions.length === 0 ? (
               <p className="mt-4 text-muted">Nothing yet. Your first one will show up here.</p>
             ) : (
-              <ul className="tile mt-5 divide-y-2 divide-dashed divide-soft px-5">
+              <ul className="mt-5 divide-y divide-line rounded-card bg-card px-6">
                 {sessions.map((session) => (
                   <li key={session.id} className="flex items-center gap-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="num text-sm font-bold">
+                      <p className="num text-sm font-semibold">
                         {formatDay(session.date, { weekday: "short", day: "numeric", month: "short" })}
                         {session.duration && `, ${session.duration}`}
                       </p>
@@ -274,7 +274,7 @@ export function WorkoutsScreen({
                   };
                   return (
                     <li key={item.key} className="tile flex flex-wrap items-end gap-3 p-4">
-                      <p className="w-full font-bold md:w-auto md:flex-1 md:self-center">{item.name}</p>
+                      <p className="w-full font-semibold md:w-auto md:flex-1 md:self-center">{item.name}</p>
                       <Field label="Sets" className="w-20">
                         <Input className="num" required value={item.sets} onChange={(e) => change({ sets: e.target.value })} />
                       </Field>
@@ -359,7 +359,7 @@ function Library({
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 bento:grid-cols-3">
           {results.map((ex) => (
             <Card as="li" key={ex.id} className="flex flex-col">
-              <p className="label-mono text-muted">
+              <p className="label text-muted">
                 {ex.muscleGroup} · {ex.equipment}
               </p>
               <CardTitle className="mt-2">{ex.name}</CardTitle>

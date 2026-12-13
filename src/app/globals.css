@@ -2,26 +2,45 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Scoreboard x Mess Ticket. Volt is the only accent; text on volt is always #111. */
+/*
+ * Soft Air. Tailwind v4 has no tailwind.config: these variables are mapped to
+ * utility classes in the @theme block below.
+ */
 :root {
-  --bg: #e9e9e1;
+  --bg: #eef3f6;
   --card: #ffffff;
-  --ink: #111111;
-  --muted: #4a4a46;
-  --edge: #111111;
-  --soft: #dadad0;
-  --volt: #c6f432;
-  --volt-gradient: linear-gradient(135deg, #c6f432, #f0ff8a);
+  --ink: #0f1720;
+  --muted: #5b6872;
+  --line: #e1e8ed;
+  --chip: #f3f7f9;
+  --sky: linear-gradient(160deg, #c9e8f7, #9fd0ea);
+  --sky-ink: #0f1720;
+  --sky-sub: #2c3a44;
+  --glass: rgba(255, 255, 255, 0.72);
+  --nav: rgba(255, 255, 255, 0.78);
+  --lime: #d9f36b;
+  --olive: #8fa82c;
+  --black: #0f1720;
+  /* Keeps the black pill visible on dark backgrounds. */
+  --black-edge: transparent;
+  --hover-shadow: 0 30px 60px -30px rgba(15, 23, 32, 0.25);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0d0d0c;
-  --card: #171716;
-  --ink: #f1f1ea;
-  --muted: #a9a9a0;
-  --edge: #3a3a36;
-  --soft: #222220;
+  --bg: #0b1015;
+  --card: #141b22;
+  --ink: #eef3f6;
+  --muted: #97a6b1;
+  --line: #222c35;
+  --chip: #1b242c;
+  --sky: linear-gradient(160deg, #1f4256, #152f3e);
+  --sky-ink: #eef3f6;
+  --sky-sub: #b7c6d0;
+  --glass: rgba(255, 255, 255, 0.1);
+  --nav: rgba(20, 27, 34, 0.78);
+  --black-edge: rgba(255, 255, 255, 0.16);
+  --hover-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
 
@@ -30,30 +49,35 @@
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-edge: var(--edge);
-  --color-soft: var(--soft);
-  --color-volt: var(--volt);
+  --color-line: var(--line);
+  --color-chip: var(--chip);
+  --color-lime: var(--lime);
+  --color-olive: var(--olive);
+  --color-night: var(--black);
+  --color-glass: var(--glass);
 
-  --radius-card: 18px;
-  --radius-tile: 12px;
+  --radius-card: 32px;
+  --radius-tile: 20px;
 
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
-  --breakpoint-bento: 900px;
+  /* The four layouts: phone up to 640, tablet to 900, laptop to 1180, desktop. */
+  --breakpoint-sm: 641px;
+  --breakpoint-bento: 901px;
+  --breakpoint-wide: 1181px;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 112px;
   }
 
   body {
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -61,10 +85,9 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
     font-weight: 400;
-    line-height: 0.95;
-    text-transform: uppercase;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -75,98 +98,96 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--ink);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--volt);
-    color: #111;
+    background: var(--lime);
+    color: #0f1720;
   }
 }
 
 @layer components {
-  .card-hard {
+  .card {
+    min-width: 0;
     background: var(--card);
     color: var(--ink);
-    border: 2px solid var(--edge);
-    border-radius: 18px;
-    box-shadow: 5px 5px 0 var(--edge);
+    border-radius: 26px;
+    padding: 24px;
     transition:
-      translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
-      box-shadow 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+      translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-
-  @media (hover: hover) {
-    .card-hard:hover {
-      translate: -3px -3px;
-      box-shadow: 8px 8px 0 var(--edge);
+  @media (width >= 641px) {
+    .card {
+      border-radius: 32px;
+      padding: 32px;
     }
   }
-
-  a.card-hard:active,
-  button.card-hard:active {
-    translate: 2px 2px;
-    box-shadow: 2px 2px 0 var(--edge);
+  @media (hover: hover) {
+    .card:hover {
+      translate: 0 -5px;
+      box-shadow: var(--hover-shadow);
+    }
+  }
+  .card-dashed {
+    background: transparent;
+    border: 1.5px dashed var(--muted);
   }
 
-  .card-dashed {
-    border: 2px dashed var(--muted);
-    border-radius: 18px;
-    color: var(--ink);
+  /* Sky sets its own text colours, and turns every tile inside it to glass. */
+  .surface-sky {
+    background: var(--sky);
+    color: var(--sky-ink);
+    --ink: var(--sky-ink);
+    --muted: var(--sky-sub);
+  }
+  .surface-sky > * {
+    --card: var(--glass);
+    --chip: var(--glass);
+    --line: color-mix(in srgb, var(--sky-ink) 16%, transparent);
+  }
+
+  .surface-night {
+    --ink: #eef3f6;
+    --muted: #97a6b1;
+    --line: #2b3743;
+    --chip: #1c2732;
+    background: var(--black);
+    color: #eef3f6;
+    box-shadow: inset 0 0 0 1px var(--black-edge);
   }
 
   .tile {
-    background: var(--card);
-    border: 2px solid var(--edge);
-    border-radius: 12px;
-  }
-
-  /* Volt surfaces pin their own ink, and hand #111 outlines to everything inside. */
-  .surface-volt {
-    background: var(--volt-gradient);
-    --ink: #111111;
-    --muted: #33332f;
-    color: #111111;
-  }
-  .surface-volt > * {
-    --edge: #111111;
-    --card: #ffffff;
-    --soft: #dfe9ad;
+    background: var(--chip);
+    border-radius: 20px;
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 10px 20px;
-    --btn-edge: #111;
-    border: 2px solid var(--btn-edge);
-    border-radius: 12px;
-    box-shadow: 4px 4px 0 var(--btn-edge);
-    font-weight: 800;
-    font-size: 15px;
+    gap: 10px;
+    min-height: 52px;
+    padding: 10px 24px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 16px;
     line-height: 1.2;
     text-align: center;
     transition:
-      translate 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
-      box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+      translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 0.25s ease;
   }
   @media (hover: hover) {
     .btn:hover:not(:disabled) {
-      translate: -2px -2px;
-      box-shadow: 6px 6px 0 var(--btn-edge);
+      translate: 0 -2px;
     }
   }
   .btn:active:not(:disabled) {
-    translate: 2px 2px;
-    box-shadow: 2px 2px 0 var(--btn-edge);
-  }
-  /* A #111 outline would vanish on the dark background. */
-  .btn-outline {
-    --btn-edge: var(--edge);
+    translate: 0 0;
   }
   .btn:disabled {
     opacity: 0.55;
@@ -175,12 +196,13 @@
 
   .field {
     width: 100%;
-    min-height: 48px;
-    padding: 10px 14px;
-    background: var(--card);
+    min-width: 0;
+    min-height: 52px;
+    padding: 10px 18px;
+    background: var(--chip);
     color: var(--ink);
-    border: 2px solid var(--edge);
-    border-radius: 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
     font-size: 16px;
     font-weight: 500;
   }
@@ -189,53 +211,45 @@
     opacity: 1;
   }
 
-  .label-mono {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
+  .label {
+    font-size: 14px;
+    font-weight: 500;
     line-height: 1.4;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
+  /* Digits that line up and do not jump while they change. */
   .num {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
-  .chip {
+  /* Large thin numbers. Pair with a text size. */
+  .big {
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border: 2px solid var(--edge);
+    gap: 8px;
+    min-height: 34px;
+    padding: 5px 14px;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 500;
     line-height: 1.4;
-    text-transform: uppercase;
   }
-  .chip-volt {
-    background: var(--volt);
-    border-color: #111;
-    color: #111;
+  .pill-lime {
+    background: var(--lime);
+    border-color: transparent;
+    color: #0f1720;
   }
-
-  .perforation {
-    border-top: 2px dashed var(--edge);
-  }
-
-  .text-stroke {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--ink);
-  }
-
-  .band-black {
-    --ink: #f1f1ea;
-    --muted: #b8b8ae;
-    background: #111;
-    color: #f1f1ea;
+  .pill-glass {
+    background: var(--glass);
+    border-color: transparent;
   }
 }
 
@@ -248,6 +262,7 @@
     background-color 0.6s ease,
     color 0.6s ease,
     border-color 0.6s ease,
+    fill 0.6s ease,
     box-shadow 0.6s ease !important;
 }
 

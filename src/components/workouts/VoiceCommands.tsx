@@ -70,9 +70,9 @@ export function VoiceCommands({ onCommand }: { onCommand: (command: VoiceCommand
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-edge pt-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
       <p className="min-w-52 flex-1">
-        <span className="font-bold">Talk to me.</span>{" "}
+        <span className="font-semibold">Talk to me.</span>{" "}
         <span className="text-muted">
           {listening && heard
             ? `I heard "${heard}".`

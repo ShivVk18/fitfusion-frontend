@@ -15,7 +15,7 @@ function Field({
 }) {
   return (
     <label className={cn("block space-y-1.5", className)}>
-      <span className="label-mono block text-muted">{label}</span>
+      <span className="label block text-muted">{label}</span>
       {children}
       {hint && <span className="block text-sm text-muted">{hint}</span>}
     </label>

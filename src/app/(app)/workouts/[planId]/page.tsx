@@ -27,12 +27,12 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
       <div className="grid gap-5 sm:grid-cols-2 bento:grid-cols-3">
         {days.map((day) => (
           <Card as="section" key={day.id} className="flex flex-col">
-            <p className="label-mono text-muted">{day.focus}</p>
+            <p className="label text-muted">{day.focus}</p>
             <CardTitle className="mt-2">{day.day}</CardTitle>
-            <ul className="mt-5 flex-1 divide-y-2 divide-dashed divide-soft">
+            <ul className="mt-5 flex-1 divide-y divide-line">
               {day.exercises.map((ex) => (
                 <li key={ex.id} className="flex justify-between gap-3 py-3">
-                  <span className="font-bold">{ex.name}</span>
+                  <span className="font-semibold">{ex.name}</span>
                   <span className="num shrink-0 text-right text-sm">
                     {ex.sets} × {ex.reps}
                     <span className="block text-muted">rest {ex.rest}</span>

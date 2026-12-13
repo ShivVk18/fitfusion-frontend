@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { formatDay } from "@/lib/dates";
 
-const tick = { fontSize: 12, fill: "var(--muted)", fontFamily: "var(--font-mono)" };
+const tick = { fontSize: 12, fill: "var(--muted)" };
 const shortDay = (date: string) => formatDay(date, { day: "numeric", month: "short" });
 
 export function WeightChart({ points }: { points: Array<{ date: string; weight: number }> }) {
@@ -19,7 +19,7 @@ export function WeightChart({ points }: { points: Array<{ date: string; weight: 
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 10, right: 28, left: -12, bottom: 0 }}>
-          <CartesianGrid stroke="var(--soft)" strokeWidth={2} vertical={false} />
+          <CartesianGrid stroke="var(--line)" vertical={false} />
           <XAxis dataKey="date" tickFormatter={shortDay} tick={tick} axisLine={false} tickLine={false} minTickGap={24} />
           <YAxis domain={["dataMin - 1", "dataMax + 1"]} tickFormatter={(v: number) => v.toFixed(0)} tick={tick} axisLine={false} tickLine={false} width={52} />
           <Tooltip
@@ -28,19 +28,18 @@ export function WeightChart({ points }: { points: Array<{ date: string; weight: 
             contentStyle={{
               background: "var(--card)",
               color: "var(--ink)",
-              border: "2px solid var(--edge)",
-              borderRadius: 12,
-              fontWeight: 700,
+              border: "1px solid var(--line)",
+              borderRadius: 18,
             }}
             itemStyle={{ color: "var(--ink)" }}
           />
           <Line
-            type="linear"
+            type="monotone"
             dataKey="weight"
-            stroke="var(--ink)"
+            stroke="var(--olive)"
             strokeWidth={3}
-            dot={{ r: 5, fill: "#C6F432", stroke: "#111", strokeWidth: 2 }}
-            activeDot={{ r: 7, fill: "#C6F432", stroke: "#111", strokeWidth: 2 }}
+            dot={{ r: 4, fill: "var(--card)", stroke: "var(--olive)", strokeWidth: 2 }}
+            activeDot={{ r: 6, fill: "var(--olive)", stroke: "var(--card)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </LineChart>

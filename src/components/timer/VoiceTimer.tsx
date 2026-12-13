@@ -132,7 +132,7 @@ export function VoiceTimer({
         : config.reps * config.secondsPerRep;
 
   return (
-    <Card as="section" tone="volt" aria-label="Voice timer" className={cn("flex flex-col gap-5", className)}>
+    <Card as="section" tone="sky" aria-label="Voice timer" className={cn("flex flex-col gap-5", className)}>
       <div role="group" aria-label="Timer mode" className="flex flex-wrap gap-2">
         {MODES.map((mode) => (
           <button
@@ -141,8 +141,8 @@ export function VoiceTimer({
             aria-pressed={config.mode === mode.id}
             onClick={() => config.mode !== mode.id && timer.setConfig({ mode: mode.id })}
             className={cn(
-              "label-mono min-h-11 rounded-tile border-2 border-[#111] px-3.5",
-              config.mode === mode.id ? "bg-[#111] text-[#F1F1EA]" : "hover:bg-white/50"
+              "label min-h-11 rounded-tile border px-3.5",
+              config.mode === mode.id ? "bg-night text-white" : "hover:bg-white/50"
             )}
           >
             {mode.label}
@@ -152,30 +152,30 @@ export function VoiceTimer({
 
       <div className="@container flex flex-1 flex-col justify-center">
         <h2 className="text-2xl">{heading}</h2>
-        <p className="label-mono mt-2 normal-case">{status}</p>
+        <p className="label mt-2 normal-case">{status}</p>
         <p
           role="timer"
           aria-label={`${formatClock(clock)} left`}
           className={cn(
-            "num mt-1 leading-none font-bold tracking-[-0.06em]",
+            "num mt-1 leading-none font-semibold tracking-[-0.06em]",
             full ? "text-[clamp(5rem,33cqw,13rem)]" : "text-[clamp(5rem,33cqw,10.5rem)]"
           )}
         >
           {formatClock(clock)}
         </p>
-        <div aria-hidden className="mt-4 h-6 overflow-hidden rounded-lg border-2 border-[#111] bg-white/40">
+        <div aria-hidden className="mt-4 h-6 overflow-hidden rounded-lg border bg-white/40">
           <div
-            className={cn("h-full bg-[#111]", running && "transition-[width] duration-1000 ease-linear")}
+            className={cn("h-full bg-night", running && "transition-[width] duration-1000 ease-linear")}
             style={{ width: `${started ? filled * 100 : 0}%` }}
           />
         </div>
-        <p aria-live="polite" className="mt-4 min-h-12 rounded-tile bg-[#111] px-4 py-3 font-bold text-[#F1F1EA]">
+        <p aria-live="polite" className="mt-4 min-h-12 rounded-tile bg-night px-4 py-3 font-semibold text-white">
           {timer.line ? `${timer.line}.` : "Press start. I'll do the counting."}
         </p>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button variant="ink" className="min-w-32 flex-1" onClick={running ? timer.pause : timer.start}>
+        <Button  className="min-w-32 flex-1" onClick={running ? timer.pause : timer.start}>
           {running ? <Pause aria-hidden /> : <Play aria-hidden />}
           {running ? "Pause" : done ? "Go again" : started ? "Resume" : "Start"}
         </Button>
@@ -203,7 +203,7 @@ export function VoiceTimer({
       )}
 
       {settingsOpen && (
-        <div className="space-y-4 border-t-2 border-dashed border-edge pt-5">
+        <div className="space-y-4 border-t border-line pt-5">
           <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
             {usesExercise && (
               <Field label="Exercise" className="col-span-2 sm:col-span-3">

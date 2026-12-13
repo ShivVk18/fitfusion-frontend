@@ -27,7 +27,7 @@ export function Navbar() {
     <header
       className={cn(
         "sticky top-0 z-50 border-b-2 transition-colors duration-300",
-        scrolled ? "border-edge bg-bg/80 backdrop-blur-md" : "border-transparent"
+        scrolled ? "border-line bg-bg/80 backdrop-blur-md" : "border-transparent"
       )}
     >
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -37,7 +37,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex min-h-11 items-center px-4 font-bold underline-offset-8 hover:underline"
+              className="inline-flex min-h-11 items-center px-4 font-semibold underline-offset-8 hover:underline"
             >
               {link.label}
             </Link>

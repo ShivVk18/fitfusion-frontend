@@ -42,7 +42,7 @@ export function RegisterForm() {
 
   return (
     <Card className="hover:translate-none sm:p-8">
-      <h1 className="text-5xl">Start free</h1>
+      <h1 className="text-4xl">Start free</h1>
       <p className="mt-3 text-muted">No card, no trial. It just stays free.</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <div className="grid grid-cols-2 gap-3">
@@ -63,7 +63,7 @@ export function RegisterForm() {
           <Input name="password" type="password" autoComplete="new-password" minLength={6} required />
         </Field>
         {error && (
-          <p role="alert" className="rounded-tile border-2 border-dashed border-edge p-3 font-bold">
+          <p role="alert" className="tile p-4 font-semibold">
             {error}
           </p>
         )}
@@ -73,7 +73,7 @@ export function RegisterForm() {
       </form>
       <p className="mt-4">
         Already have one?{" "}
-        <Link href="/login" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+        <Link href="/login" className="inline-flex min-h-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
           Log in
         </Link>
       </p>

@@ -120,10 +120,10 @@ export function PoseRepTracker({
   }
 
   return (
-    <div className="space-y-3 border-t-2 border-dashed border-edge pt-4">
+    <div className="space-y-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-52 flex-1">
-          <span className="font-bold">Count with the camera.</span>{" "}
+          <span className="font-semibold">Count with the camera.</span>{" "}
           <span className="text-muted">
             {status === "on"
               ? seen
@@ -150,7 +150,7 @@ export function PoseRepTracker({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="font-bold">
+        <p role="alert" className="font-semibold">
           {error}
         </p>
       )}
@@ -162,7 +162,7 @@ export function PoseRepTracker({
         className={
           status === "off"
             ? "hidden"
-            : "aspect-video w-full -scale-x-100 rounded-tile border-2 border-edge object-cover"
+            : "aspect-video w-full -scale-x-100 rounded-tile border border-line object-cover"
         }
       />
     </div>

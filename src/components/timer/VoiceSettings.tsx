@@ -49,7 +49,7 @@ export function VolumeControl({ voice }: { voice: Voice }) {
           step={0.1}
           value={settings.volume}
           onChange={(e) => setSettings({ ...settings, volume: Number(e.target.value) })}
-          className="h-12 w-full cursor-pointer accent-[#111] dark:accent-volt"
+          className="h-12 w-full cursor-pointer accent-olive"
         />
       </Field>
     </div>

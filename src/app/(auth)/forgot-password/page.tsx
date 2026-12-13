@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Forgot password" };
 export default function ForgotPasswordPage() {
   return (
     <Card className="sm:p-8">
-      <h1 className="text-5xl">Forgot it?</h1>
+      <h1 className="text-4xl">Forgot it?</h1>
       <p className="mt-5 text-lg">
         We can&apos;t send reset emails yet. Check the passwords saved in your
         browser or phone first.

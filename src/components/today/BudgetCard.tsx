@@ -14,7 +14,7 @@ export function BudgetCard({ addOnSpend }: { addOnSpend: number }) {
 
   return (
     <Card as="section" className="flex h-full flex-col">
-      <h2 className="label-mono font-mono">Food budget</h2>
+      <h2 className="text-lg">Food budget</h2>
       {budget.monthlyLimit === null ? (
         <>
           <p className="mt-3 flex-1 text-muted">
@@ -30,7 +30,7 @@ export function BudgetCard({ addOnSpend }: { addOnSpend: number }) {
         </>
       ) : (
         <>
-          <p className="num mt-3 text-2xl font-bold">
+          <p className="num mt-3 text-2xl font-semibold">
             ₹{budget.spent.toLocaleString("en-IN")}{" "}
             <span className="text-base text-muted">
               / ₹{budget.monthlyLimit.toLocaleString("en-IN")}

@@ -194,8 +194,8 @@ export function LiveWorkout({
 
   if (summary) {
     return (
-      <Card tone="volt" className="mx-auto max-w-2xl sm:p-10">
-        <h1 className="text-6xl sm:text-8xl">Great work</h1>
+      <Card tone="sky" className="mx-auto max-w-2xl sm:p-10">
+        <h1 className="text-5xl sm:text-6xl">Great work</h1>
         <p className="mt-4 text-lg font-medium">
           {summary.saved
             ? "Saved. Now go eat your protein."
@@ -208,12 +208,12 @@ export function LiveWorkout({
             ["Kilos", summary.kilos.toLocaleString("en-IN")],
           ].map(([label, value]) => (
             <div key={label} className="tile p-4">
-              <dt className="label-mono">{label}</dt>
-              <dd className="num mt-1 text-2xl font-bold sm:text-3xl">{value}</dd>
+              <dt className="label">{label}</dt>
+              <dd className="big mt-2 text-3xl sm:text-4xl">{value}</dd>
             </div>
           ))}
         </dl>
-        <Link href="/dashboard" className={buttonVariants({ variant: "ink", className: "mt-8" })}>
+        <Link href="/dashboard" className={buttonVariants({ variant: "default", className: "mt-8" })}>
           Back to today
         </Link>
       </Card>
@@ -225,7 +225,7 @@ export function LiveWorkout({
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/workouts"
-          className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
         >
           <ArrowLeft className="size-5" aria-hidden /> Leave
         </Link>
@@ -242,11 +242,11 @@ export function LiveWorkout({
 
       <Card as="section" aria-label="Current exercise" className="space-y-6 hover:translate-none">
         <div>
-          <p className="label-mono text-muted">
+          <p className="label text-muted">
             Exercise {index + 1} of {exercises.length} · Set {Math.min(setsDone + 1, totalSets)} of{" "}
             {totalSets}
           </p>
-          <h1 className="mt-3 text-4xl sm:text-5xl">{exercise.name}</h1>
+          <h1 className="mt-2 text-3xl sm:text-4xl">{exercise.name}</h1>
           <SegmentedBar
             key={index}
             value={setsDone}
@@ -259,8 +259,8 @@ export function LiveWorkout({
 
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="label-mono text-muted">{isTimed ? "Hold for" : "Reps"}</p>
-            <p className="num mt-1 text-7xl leading-none font-bold sm:text-8xl">
+            <p className="label text-muted">{isTimed ? "Hold for" : "Reps"}</p>
+            <p className="big mt-2 text-7xl sm:text-8xl">
               {isTimed ? exercise.reps : reps}
               {!isTimed && <span className="text-3xl text-muted">/{exercise.reps}</span>}
             </p>
@@ -299,31 +299,31 @@ export function LiveWorkout({
         )}
 
         <div className="flex flex-wrap gap-3">
-          <Button size="lg" className="flex-1" disabled={saving} onClick={finishSet}>
+          <Button variant="lime" className="flex-1" disabled={saving} onClick={finishSet}>
             {saving ? "Saving..." : setsDone + 1 >= totalSets && isLastExercise ? "Finish workout" : "Set done"}
           </Button>
           {!isLastExercise && (
-            <Button variant="outline" size="lg" disabled={saving} onClick={() => goTo(index + 1)}>
+            <Button variant="outline" disabled={saving} onClick={() => goTo(index + 1)}>
               <SkipForward aria-hidden /> Skip
             </Button>
           )}
         </div>
         {!isLastExercise && (
           <p className="text-muted">
-            Next: <span className="font-bold text-ink">{exercises[index + 1].name}</span>
+            Next: <span className="font-semibold text-ink">{exercises[index + 1].name}</span>
           </p>
         )}
       </Card>
 
       {restEndsAt !== null && (
-        <Card as="section" tone="volt" aria-label="Rest timer" className="flex items-center justify-between gap-4">
+        <Card as="section" tone="sky" aria-label="Rest timer" className="flex items-center justify-between gap-4">
           <div>
-            <p className="label-mono">Rest</p>
-            <p role="timer" className="num text-6xl leading-none font-bold">
+            <p className="label">Rest</p>
+            <p role="timer" className="big mt-1 text-6xl">
               {formatClock(restLeft)}
             </p>
           </div>
-          <Button variant="ink" onClick={() => setRestEndsAt(null)}>
+          <Button  onClick={() => setRestEndsAt(null)}>
             Skip rest
           </Button>
         </Card>

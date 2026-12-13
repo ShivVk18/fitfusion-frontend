@@ -40,7 +40,7 @@ export function LoginForm() {
 
   return (
     <Card className="hover:translate-none sm:p-8">
-      <h1 className="text-5xl">Welcome back</h1>
+      <h1 className="text-4xl">Welcome back</h1>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <Field label="Email or username">
           <Input name="identifier" autoComplete="username" required />
@@ -49,7 +49,7 @@ export function LoginForm() {
           <Input name="password" type="password" autoComplete="current-password" required />
         </Field>
         {error && (
-          <p role="alert" className="rounded-tile border-2 border-dashed border-edge p-3 font-bold">
+          <p role="alert" className="tile p-4 font-semibold">
             {error}
           </p>
         )}
@@ -58,10 +58,10 @@ export function LoginForm() {
         </Button>
       </form>
       <div className="mt-4 flex flex-wrap justify-between gap-x-4">
-        <Link href="/register" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+        <Link href="/register" className="inline-flex min-h-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current">
           Make a free account
         </Link>
-        <Link href="/forgot-password" className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center underline decoration-line underline-offset-4 hover:decoration-current">
           Forgot password?
         </Link>
       </div>

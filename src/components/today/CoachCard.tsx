@@ -30,7 +30,7 @@ export function CoachCard({
         <CardTitle>Ask your coach</CardTitle>
         <Link
           href="/ai-coach"
-          className="-my-2.5 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+          className="-my-2.5 inline-flex min-h-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current"
         >
           Full chat
         </Link>

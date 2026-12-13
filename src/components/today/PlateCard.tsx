@@ -32,12 +32,12 @@ export function PlateCard({
         <CardTitle>{slot === "Dinner" ? "Tonight's mess plate" : `Mess plate: ${slot}`}</CardTitle>
         <Link
           href="/nutrition"
-          className="-my-2.5 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+          className="-my-2.5 inline-flex min-h-11 items-center font-semibold underline decoration-line underline-offset-4 hover:decoration-current"
         >
           {items.length > 0 ? "Edit" : "All meals"}
         </Link>
       </div>
-      <div className="perforation -mx-5 my-4 sm:-mx-6" />
+      <div className="my-4 border-t border-line" />
       {items.length === 0 ? (
         <div className="flex flex-1 flex-col items-start justify-between gap-4">
           <p className="text-muted">
@@ -52,7 +52,7 @@ export function PlateCard({
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {items.map((item, i) => (
             <li key={`${item.id}-${i}`} className="tile p-3">
-              <p className="leading-tight font-bold">
+              <p className="leading-tight font-semibold">
                 {item.name}
                 {item.qty > 1 && ` x${item.qty}`}
               </p>
@@ -70,13 +70,13 @@ export function PlateCard({
                     toPlateItem(addOn.source, addOn.source.serving, addOn.servings, addOn.source.price)
                   )
                 }
-                className="rounded-tile border-2 border-[#111] bg-volt p-3 text-left text-[#111] disabled:opacity-60"
+                className="rounded-tile border bg-lime p-3 text-left text-night disabled:opacity-60"
               >
-                <span className="block leading-tight font-bold">
+                <span className="block leading-tight font-semibold">
                   + {addOn.source.name}
                   {addOn.servings > 1 && ` x${addOn.servings}`}
                 </span>
-                <span className="num mt-1 block text-sm font-bold">
+                <span className="num mt-1 block text-sm font-semibold">
                   {addOn.protein}g for ₹{addOn.cost}
                 </span>
               </button>
@@ -90,7 +90,7 @@ export function PlateCard({
         </p>
       )}
       {items.length > 0 && target !== null && gap <= 0 && (
-        <p className="mt-4 font-bold">Protein done for today. Nice.</p>
+        <p className="mt-4 font-semibold">Protein done for today. Nice.</p>
       )}
     </Card>
   );

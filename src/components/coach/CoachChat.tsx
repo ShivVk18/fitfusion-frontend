@@ -15,9 +15,9 @@ export function Bubble({ message }: { message: ChatMessage }) {
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-tile border-2 px-4 py-3 whitespace-pre-wrap [overflow-wrap:anywhere]",
-          mine ? "border-ink bg-ink text-bg" : "border-edge bg-bg",
-          message.failed && "border-dashed"
+          "max-w-[85%] rounded-[22px] px-4.5 py-3 whitespace-pre-wrap [overflow-wrap:anywhere]",
+          mine ? "rounded-br-md bg-ink text-bg" : "rounded-bl-md bg-chip",
+          message.failed && "border border-dashed border-muted"
         )}
       >
         <span className="sr-only">{mine ? "You: " : "Coach: "}</span>
@@ -74,7 +74,7 @@ export function CoachChat({ history, addOnSpend }: { history: ChatMessage[]; add
       <div ref={list} tabIndex={0} role="log" aria-label="Messages" className="flex-1 space-y-4 overflow-y-auto">
         {messages.length === 0 ? (
           <div>
-            <p className="text-lg font-bold">Ask me anything about training or food.</p>
+            <p className="text-xl">Ask me anything about training or food.</p>
             <p className="mt-1 text-muted">I can see what you have logged, so I answer for you.</p>
             <div className="mt-5 flex flex-col items-start gap-3">
               {STARTERS.map((starter) => (
@@ -82,7 +82,7 @@ export function CoachChat({ history, addOnSpend }: { history: ChatMessage[]; add
                   key={starter}
                   type="button"
                   onClick={() => send(starter)}
-                  className="tile min-h-11 px-4 py-2 text-left font-bold hover:bg-soft"
+                  className="tile min-h-11 px-4 py-2.5 text-left hover:bg-line"
                 >
                   {starter}
                 </button>

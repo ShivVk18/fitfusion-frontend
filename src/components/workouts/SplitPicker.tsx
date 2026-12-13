@@ -62,8 +62,8 @@ export function SplitPicker() {
                   setGear(on ? gear.filter((id) => id !== item.id) : [...gear, item.id])
                 }
                 className={cn(
-                  "inline-flex min-h-12 items-center gap-2 rounded-tile border-2 px-4 font-bold",
-                  on ? "border-[#111] bg-volt text-[#111]" : "border-edge bg-card hover:bg-soft"
+                  "inline-flex min-h-12 items-center gap-2 rounded-full border px-5 text-[15px]",
+                  on ? "border-transparent bg-ink text-bg" : "border-line bg-card hover:bg-chip"
                 )}
               >
                 {on && <Check className="size-4" aria-hidden />}
@@ -84,17 +84,17 @@ export function SplitPicker() {
           const ready = split.missing.length === 0;
           return (
             <Card as="article" key={split.id} tone={ready ? "card" : "dashed"} className="flex flex-col">
-              <p className="label-mono text-muted">
+              <p className="label text-muted">
                 {split.daysPerWeek} · {split.level}
               </p>
-              <CardTitle className="mt-3 text-4xl">{split.name}</CardTitle>
+              <CardTitle className="mt-2 text-3xl">{split.name}</CardTitle>
               <p className="mt-3 text-muted">{split.tagline}</p>
               {ready ? (
                 <>
-                  <div className="mt-5 mb-6 flex-1 border-t-2 border-dashed border-edge">
+                  <div className="mt-5 mb-6 flex-1 border-t border-line">
                     {split.days.map((day) => (
-                      <details key={day.day} className="group border-b-2 border-dashed border-edge">
-                        <summary className="flex min-h-12 list-none items-center justify-between gap-3 py-2 font-bold [&::-webkit-details-marker]:hidden">
+                      <details key={day.day} className="group border-b border-line">
+                        <summary className="flex min-h-12 list-none items-center justify-between gap-3 py-2 font-semibold [&::-webkit-details-marker]:hidden">
                           {day.day}
                           <span aria-hidden className="num group-open:rotate-45">
                             +
@@ -118,7 +118,7 @@ export function SplitPicker() {
                   </Button>
                 </>
               ) : (
-                <p className="mt-5 font-bold">Needs: {split.missing.join(", ").toLowerCase()}.</p>
+                <p className="mt-5 font-semibold">Needs: {split.missing.join(", ").toLowerCase()}.</p>
               )}
             </Card>
           );

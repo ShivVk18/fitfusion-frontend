@@ -57,7 +57,7 @@ export function DishSearch({
         />
       </Field>
       {open && (
-        <div className="tile absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto shadow-[5px_5px_0_var(--edge)]">
+        <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-tile border border-line bg-card shadow-[var(--hover-shadow)]">
           <ul id={listId} role="listbox" aria-label="Dishes">
             {results.map((dish, i) => (
               <li
@@ -71,14 +71,14 @@ export function DishSearch({
                 onMouseEnter={() => setActive(i)}
                 className={cn(
                   "flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2",
-                  i === active && "bg-soft"
+                  i === active && "bg-chip"
                 )}
               >
                 <span>
-                  <span className="font-bold">{dish.name}</span>{" "}
+                  <span className="font-semibold">{dish.name}</span>{" "}
                   <span className="text-sm text-muted">{dish.portion}</span>
                 </span>
-                <span className="num shrink-0 font-bold">{dish.protein}g</span>
+                <span className="num shrink-0 font-semibold">{dish.protein}g</span>
               </li>
             ))}
           </ul>

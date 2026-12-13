@@ -10,7 +10,7 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t-2 border-edge">
+    <footer className="mt-auto border-t-2 border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Logo />
         <nav aria-label="Footer" className="-mx-3 flex flex-wrap">
@@ -18,7 +18,7 @@ export function Footer() {
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex min-h-11 items-center px-3 font-bold underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center px-3 font-semibold underline-offset-4 hover:underline"
             >
               {link.label}
             </Link>

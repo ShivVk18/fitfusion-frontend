@@ -47,13 +47,13 @@ export function BudgetPlanner({ budget }: { budget: Budget }) {
 
   return (
     <section id="budget" aria-labelledby="budget-title">
-      <h2 id="budget-title" className="text-4xl sm:text-5xl">
+      <h2 id="budget-title" className="text-3xl">
         Protein on a budget
       </h2>
       <div className="mt-6 grid items-start gap-4 bento:grid-cols-[360px_1fr]">
         <Card className="hover:translate-none">
           <label className="block space-y-1.5">
-            <span className="label-mono block text-muted">Extra food money per month (₹)</span>
+            <span className="label block text-muted">Extra food money per month (₹)</span>
             <RupeeInput
               label="Extra food money per month in rupees"
               value={budget.monthlyLimit}
@@ -62,9 +62,9 @@ export function BudgetPlanner({ budget }: { budget: Budget }) {
           </label>
           {budget.monthlyLimit !== null && (
             <>
-              <p className="num mt-5 text-2xl font-bold">
+              <p className="big mt-6 text-4xl">
                 ₹{budget.spent.toLocaleString("en-IN")}{" "}
-                <span className="text-base text-muted">
+                <span className="text-xl text-muted">
                   / ₹{budget.monthlyLimit.toLocaleString("en-IN")}
                 </span>
               </p>
@@ -82,7 +82,7 @@ export function BudgetPlanner({ budget }: { budget: Budget }) {
               </p>
             </>
           )}
-          <div className="perforation -mx-5 my-5 sm:-mx-6" />
+          <div className="my-5 border-t border-line" />
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -122,7 +122,7 @@ export function BudgetPlanner({ budget }: { budget: Budget }) {
             <ul className="mt-4">
               {budget.expenses.map((expense) => (
                 <li key={expense.id} className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate font-bold">{expense.label}</span>
+                  <span className="min-w-0 truncate font-semibold">{expense.label}</span>
                   <span className="num ml-auto">₹{expense.amount}</span>
                   <Button
                     variant="ghost"
@@ -141,21 +141,21 @@ export function BudgetPlanner({ budget }: { budget: Budget }) {
         <div>
           <ol className="grid gap-4 sm:grid-cols-2">
             {ranked.map((source, i) => (
-              <Card as="li" key={source.id} tone={i === 0 ? "volt" : "card"} className="flex flex-col">
+              <Card as="li" key={source.id} tone={i === 0 ? "sky" : "card"} className="flex flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <CardTitle>{source.name}</CardTitle>
-                  <span className="num text-sm font-bold">#{i + 1}</span>
+                  <span className="num text-sm font-semibold">#{i + 1}</span>
                 </div>
-                <p className="num mt-3 text-3xl font-bold">
+                <p className="big mt-4 text-4xl">
                   ₹{source.costPerGram.toFixed(2)}
-                  <span className="text-sm"> per gram</span>
+                  <span className="text-base"> per gram</span>
                 </p>
                 <p className="mt-1 text-sm">
                   {source.serving} gives {source.protein}g
                 </p>
                 <p className="mt-2 mb-4 flex-1 text-sm text-muted">{source.note}</p>
                 <label className="flex items-center gap-3">
-                  <span className="label-mono flex-1">Price per serving, ₹</span>
+                  <span className="label flex-1">Price per serving, ₹</span>
                   <span className="w-24">
                     <RupeeInput
                       label={`Price of ${source.name} per serving in rupees`}

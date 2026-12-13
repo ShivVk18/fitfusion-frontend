@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Four weeks of days as square cells, volt where the user trained. */
+/** Four weeks of days as square cells, olive where the user trained. */
 export function StreakGrid({ days }: { days: Array<{ date: string; trained: boolean }> }) {
   const trained = days.filter((d) => d.trained).length;
   return (
@@ -13,8 +13,8 @@ export function StreakGrid({ days }: { days: Array<{ date: string; trained: bool
         <span
           key={day.date}
           className={cn(
-            "aspect-square rounded-[5px] border-2",
-            day.trained ? "border-[#111] bg-volt" : "border-edge"
+            "aspect-square rounded-[8px]",
+            day.trained ? "bg-olive" : "bg-line"
           )}
         />
       ))}

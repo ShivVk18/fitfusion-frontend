@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Voice timer" };
 export default function TimerPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-5xl sm:text-6xl">Voice timer</h1>
+      <h1 className="text-[32px] sm:text-[40px]">Voice timer</h1>
       <VoiceTimer full />
     </div>
   );

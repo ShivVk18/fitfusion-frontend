@@ -57,17 +57,17 @@ export function MealBuilder({
             onPick={(dish) => void add(slot, toPlateItem(dish, dish.portion))}
           />
         </div>
-        <div className="perforation -mx-5 my-6 sm:-mx-6" />
+        <div className="my-6 border-t border-line" />
         {items.length === 0 ? (
           <p className="py-6 text-muted">
             Nothing here yet. Search for what the mess served at {slot.toLowerCase()}.
           </p>
         ) : (
-          <ul className="divide-y-2 divide-dashed divide-soft">
+          <ul className="divide-y divide-line">
             {items.map((item, i) => (
               <li key={`${item.id}-${item.portion}`} className="flex items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {item.name}
                     {item.qty > 1 && <span className="num"> x{item.qty}</span>}
                   </p>
@@ -76,7 +76,7 @@ export function MealBuilder({
                     {item.cost > 0 && `, ₹${item.cost}`}
                   </p>
                 </div>
-                <span className="num font-bold">{item.protein}g</span>
+                <span className="num font-semibold">{item.protein}g</span>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -120,10 +120,10 @@ export function MealBuilder({
 
       <div className="space-y-4">
         <Card as="section" aria-label="Today's total">
-          <h2 className="label-mono font-mono">Today so far</h2>
-          <p className="mt-3 font-display text-6xl leading-none">
+          <h2 className="text-lg">Today so far</h2>
+          <p className="big mt-4 text-6xl">
             {totals.protein}
-            {target !== null && `/${target}`}G
+            {target !== null && <span className="text-3xl text-muted"> / {target}</span>} g
           </p>
           {target !== null && (
             <SegmentedBar
@@ -144,20 +144,20 @@ export function MealBuilder({
         </Card>
 
         {addOn && (
-          <Card as="section" tone="volt">
+          <Card as="section" tone="sky">
             <h2 className="text-2xl">
               {addOn.coversGap ? "Cheapest way to finish" : "Gets you closest"}
             </h2>
-            <p className="mt-3 text-lg font-bold">
+            <p className="mt-3 text-lg font-semibold">
               {addOn.servings > 1 && `${addOn.servings} x `}
               {addOn.source.name}, {addOn.source.serving}
             </p>
-            <p className="num mt-1 text-2xl font-bold">
+            <p className="big mt-3 text-4xl">
               {Math.round(addOn.protein)}g for ₹{addOn.cost}
             </p>
             <p className="mt-2 text-sm">{addOn.source.note}</p>
             <Button
-              variant="ink"
+              
               className="mt-4 w-full"
               disabled={saving}
               onClick={() =>

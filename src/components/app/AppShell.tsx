@@ -49,12 +49,12 @@ export function AppShell({ userId, children }: { userId: string; children: React
 
   return (
     <UserIdProvider value={userId}>
-      <header className="sticky top-0 z-40 border-b-2 border-edge bg-bg">
+      <header className="sticky top-0 z-40 border-b-2 border-line bg-bg">
         <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
           <Logo href="/dashboard" />
           <nav
             aria-label="Main"
-            className="hidden rounded-[14px] border-2 border-edge bg-card p-1 bento:flex"
+            className="hidden rounded-[14px] border border-line bg-card p-1 bento:flex"
           >
             {TABS.map((tab) => (
               <Link
@@ -62,8 +62,8 @@ export function AppShell({ userId, children }: { userId: string; children: React
                 href={tab.href}
                 aria-current={isActive(tab) ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-[10px] px-4 font-bold",
-                  isActive(tab) ? "bg-ink text-bg" : "hover:bg-soft"
+                  "inline-flex min-h-11 items-center rounded-[10px] px-4 font-semibold",
+                  isActive(tab) ? "bg-ink text-bg" : "hover:bg-chip"
                 )}
               >
                 {tab.label}
@@ -98,7 +98,7 @@ export function AppShell({ userId, children }: { userId: string; children: React
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-edge bg-card px-1 pb-[env(safe-area-inset-bottom)] bento:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-line bg-card px-1 pb-[env(safe-area-inset-bottom)] bento:hidden"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -108,7 +108,7 @@ export function AppShell({ userId, children }: { userId: string; children: React
               key={tab.href}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-bold"
+              className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold"
             >
               <span
                 className={cn(

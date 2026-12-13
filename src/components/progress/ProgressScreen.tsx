@@ -165,8 +165,8 @@ export function AnalysisSection({ enabled }: { enabled: boolean }) {
         </Button>
       </div>
       {analysis && (
-        <div role="status" className="mt-5 space-y-3 border-t-2 border-dashed border-edge pt-5">
-          <p className="text-lg font-bold">{analysis.summary}</p>
+        <div role="status" className="mt-5 space-y-3 border-t border-line pt-5">
+          <p className="text-lg font-semibold">{analysis.summary}</p>
           {analysis.plateauAnalysis && <p>{analysis.plateauAnalysis}</p>}
           {Array.isArray(analysis.actionableTips) && (
             <ul className="list-disc space-y-1 pl-5">

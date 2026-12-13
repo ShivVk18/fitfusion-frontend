@@ -16,12 +16,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
           style: {
             background: "var(--card)",
             color: "var(--ink)",
-            border: "2px solid var(--edge)",
-            borderRadius: "12px",
-            boxShadow: "4px 4px 0 var(--edge)",
+            border: "1px solid var(--line)",
+            borderRadius: "18px",
+            boxShadow: "var(--hover-shadow)",
             fontFamily: "var(--font-sans)",
-            fontSize: "14px",
-            fontWeight: 700,
+            fontSize: "15px",
+            fontWeight: 500,
           },
         }}
       />
