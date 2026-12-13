@@ -7,10 +7,7 @@ import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 
 const QUESTIONS = [
-  {
-    q: "Is FitFusion really free?",
-    a: "Yes. No paywall, no ads, no trial. The voice and other heavy work run on your phone, so it costs us very little.",
-  },
+
   {
     q: "Does the voice timer work offline?",
     a: "Yes. The voice downloads once, the first time you use the timer. After that it stays on your phone and works without internet.",

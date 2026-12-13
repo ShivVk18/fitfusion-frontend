@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/logo";
+import { useKeepLogin } from "@/hooks/useKeepLogin";
 import { useLogOut } from "@/hooks/useLogOut";
 import { UserIdProvider } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const { leaving, logOut } = useLogOut();
+  useKeepLogin();
 
   const item = ({ label, href, icon: Icon, owns = [] }: NavItem, className?: string) => {
     const active = [href, ...owns].some((path) => pathname.startsWith(path));

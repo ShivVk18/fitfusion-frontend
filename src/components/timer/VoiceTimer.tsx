@@ -188,7 +188,7 @@ export function VoiceTimer({
           />
         </div>
         <p aria-live="polite" className="mt-4 min-h-6 text-muted">
-          {timer.line ? `“${timer.line}.”` : "Press start. I'll do the counting."}
+          {timer.line ? `“${timer.line.replace(/\.$/, "")}.”` : "Press start. I'll do the counting."}
         </p>
       </div>
 

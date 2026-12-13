@@ -148,9 +148,11 @@ export function HowItWorks() {
               <p aria-hidden className={number}>03</p>
               <h3 className={title}>Train with your coach</h3>
               <p className="mt-2 text-muted">Press start and listen. It counts, you lift, and every set is saved.</p>
-              <div className="tile mt-auto flex items-center justify-between gap-3 p-5">
-                <p className="big text-5xl">0:45</p>
-                <Badge variant="lime">Voice on</Badge>
+              <div className="mt-auto pt-8">
+                <div className="tile flex items-center justify-between gap-3 p-5">
+                  <p className="big text-5xl">0:45</p>
+                  <Badge variant="lime">Voice on</Badge>
+                </div>
               </div>
             </Card>
           </Rise>

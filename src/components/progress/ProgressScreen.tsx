@@ -11,7 +11,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, errorText } from "@/lib/api-client";
+import { api, errorText, fetchSignedIn } from "@/lib/api-client";
 import { istDay } from "@/lib/dates";
 
 const WeightChart = dynamic(
@@ -31,7 +31,7 @@ export function ShareButton() {
   async function share() {
     setBusy(true);
     try {
-      const res = await fetch("/api/v1/share/progress");
+      const res = await fetchSignedIn("/api/v1/share/progress");
       if (!res.ok) throw new Error("Could not make your card. Please try again.");
       const file = new File([await res.blob()], "fitfusion-progress.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
