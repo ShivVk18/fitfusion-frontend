@@ -1,4 +1,5 @@
 import { DISHES, PROTEIN_SOURCES } from "@/lib/food";
+import { proteinTarget } from "@/lib/meals";
 import { isHinglish } from "@/lib/hinglish";
 import { plateTotals } from "@/lib/meals";
 import { VERDICTS } from "@/lib/recovery";
@@ -168,25 +169,29 @@ export interface DietPreferencesInput {
 export const dietPlanPrompt = (
   userProfile: UserPromptProfile,
   dietPreferences: DietPreferencesInput
-) => `
+) => {
+  const proteinGoal = proteinTarget(null, userProfile.weight ? String(userProfile.weight) : null);
+  return `
 Make a one-day meal plan for this user. Build it from normal Indian mess or home food, and add cheap protein such as soya chunks, eggs, curd, chana, peanuts or paneer where it fits their diet:
 - Goal: ${userProfile.fitnessGoal || "Maintenance"}
 - Current Weight: ${userProfile.weight || "N/A"}
 - Age/Gender: ${userProfile.age || "N/A"} / ${userProfile.gender || "N/A"}
 - Dietary Type: ${dietPreferences?.dietType || "Vegetarian"}
 - Non-Veg / Egg / Fish Schedule: ${dietPreferences?.nonVegDays || "Everyday"}
-- Whey Protein Scoops: ${dietPreferences?.wheyScoops || "1 Scoop (25g Protein)"}
-- Whey Protein Consumption Days: ${dietPreferences?.wheyDays || "Workout Days Only"}
+- Whey Protein Scoops: ${dietPreferences?.wheyScoops || "None, do not include whey"}
+${dietPreferences?.wheyDays ? `- Whey Protein Consumption Days: ${dietPreferences.wheyDays}\n` : ""}- Daily protein target: ${proteinGoal ? `${proteinGoal}g. Plan for this amount, not more` : "about 1.6g per kg of body weight"}
 - Nationality / Cuisine: ${dietPreferences?.cuisine || dietPreferences?.nationality || "Indian / Regional"}
 - Budget Level: ${dietPreferences?.budgetLevel || dietPreferences?.budget || "Budget Friendly (Moderate)"}
 - Living & Cooking Setup: ${dietPreferences?.livingSetup || dietPreferences?.cookingAccess || "1BHK / Apartment (Self-Cooking)"}
 
-Return ONLY a JSON object with this exact structure:
+The totals must equal the sum of the meals. With a small budget, use soya chunks, chana, peanuts, curd or eggs before whey.
+
+Return ONLY a JSON object with this exact structure. Replace every <...> with your own number:
 {
-  "calories": "2400",
-  "protein": "160g",
-  "carbs": "260g",
-  "fats": "70g",
+  "calories": "<total kcal>",
+  "protein": "<total grams>g",
+  "carbs": "<total grams>g",
+  "fats": "<total grams>g",
   "dietType": "${dietPreferences?.dietType || "Vegetarian"}",
   "goal": "${userProfile.fitnessGoal || "Maintenance"}",
   "meals": [
@@ -194,12 +199,13 @@ Return ONLY a JSON object with this exact structure:
       "name": "Breakfast",
       "time": "08:00 AM",
       "items": ["2 paneer parathas", "1 katori curd"],
-      "calories": "550",
-      "protein": "35g"
+      "calories": "<kcal>",
+      "protein": "<grams>g"
     }
   ]
 }
 `;
+};
 
 export const recoveryAdvicePrompt = (
   _userProfile: UserPromptProfile,

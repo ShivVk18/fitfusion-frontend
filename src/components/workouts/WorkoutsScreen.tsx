@@ -190,6 +190,7 @@ export function WorkoutsScreen({
                   ))}
                 </Select>
                 <Button
+                  className="shrink-0 whitespace-nowrap"
                   variant="outline"
                   disabled={busy}
                   onClick={() =>

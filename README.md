@@ -1,37 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FitFusion
 
-## Getting Started
+Free AI fitness coach for hostel, PG and flat life in India. Log your mess plate, find the cheapest protein to add, follow a split that fits your gym and get your reps counted out loud.
 
-First, run the development server:
+Built with Next.js 16 (App Router), TypeScript, Tailwind v4, Prisma with Postgres, Gemini and Kokoro.
+
+## Run it
 
 ```bash
+npm install
+cp .env.example .env   # then fill it in
+npx prisma db push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | What it does |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` | Login tokens. Use long random values |
+| `ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_EXPIRY` | How long logins last |
+| `GEMINI_API_KEY` | Coach, meal plans and AI workouts |
+| `GEMINI_MODEL` | Optional. Defaults to `gemini-3.5-flash-lite` |
+| `NEXT_PUBLIC_APP_URL` | Your live URL. Needed at build time for share images and the sitemap |
+| `NEXT_PUBLIC_FEATURE_MENU_SCAN` | Keep `false`. Menu scan is not built yet |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Kasrat
+- `src/data`: mess dishes and protein prices. Values are estimates, so correct them here.
+- `src/lib`: meals, recovery, plateau, splits and timer rules, with tests in `lib.test.ts`.
+- `src/lib/voice`: the on-device voice. It runs Kokoro in a web worker and falls back to the browser's own voice.
+- `src/app/globals.css`: colours and design tokens for both themes.
+- `public/sw.js`: offline support. It only runs in production builds.

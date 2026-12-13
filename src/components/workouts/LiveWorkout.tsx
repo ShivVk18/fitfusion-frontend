@@ -60,7 +60,13 @@ export function LiveWorkout({
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
   const [restLeft, setRestLeft] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [summary, setSummary] = useState<{ minutes: number; sets: number; kilos: number } | null>(null);
+  const [summary, setSummary] = useState<{
+    minutes: number;
+    sets: number;
+    kilos: number;
+    /** Fixed at the finish: `alreadyLogged` turns true right after we save. */
+    saved: boolean;
+  } | null>(null);
   const [startedAt] = useState(() => Date.now());
 
   const exercise = exercises[index];
@@ -164,6 +170,7 @@ export function LiveWorkout({
       }
       const all = logged.flatMap((ex) => ex.sets);
       setSummary({
+        saved: !alreadyLogged,
         minutes,
         sets: all.length,
         kilos: Math.round(all.reduce((sum, s) => sum + s.reps * s.weight, 0)),
@@ -190,9 +197,9 @@ export function LiveWorkout({
       <Card tone="volt" className="mx-auto max-w-2xl sm:p-10">
         <h1 className="text-6xl sm:text-8xl">Great work</h1>
         <p className="mt-4 text-lg font-medium">
-          {alreadyLogged
-            ? "You had already saved a workout today, so this one was not added."
-            : "Saved. Now go eat your protein."}
+          {summary.saved
+            ? "Saved. Now go eat your protein."
+            : "You had already saved a workout today, so this one was not added."}
         </p>
         <dl className="mt-8 grid grid-cols-3 gap-3">
           {[
