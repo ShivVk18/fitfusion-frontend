@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model ExerciseLog
@@ -538,7 +538,7 @@ export type $ExerciseLogPayload<ExtArgs extends runtime.Types.Extensions.Interna
 export type ExerciseLogGetPayload<S extends boolean | null | undefined | ExerciseLogDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$ExerciseLogPayload, S>
 
 export type ExerciseLogCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<ExerciseLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<ExerciseLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: ExerciseLogCountAggregateInputType | true
   }
 
@@ -985,6 +985,7 @@ export type ExerciseLogFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.I
    * Filter, which ExerciseLog to fetch.
    */
   where: Prisma.ExerciseLogWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1007,6 +1008,7 @@ export type ExerciseLogFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exten
    * Filter, which ExerciseLog to fetch.
    */
   where: Prisma.ExerciseLogWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1059,6 +1061,7 @@ export type ExerciseLogFindFirstArgs<ExtArgs extends runtime.Types.Extensions.In
    * Filter by unique combinations of ExerciseLogs.
    */
   distinct?: Prisma.ExerciseLogScalarFieldEnum | Prisma.ExerciseLogScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1111,6 +1114,7 @@ export type ExerciseLogFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extens
    * Filter by unique combinations of ExerciseLogs.
    */
   distinct?: Prisma.ExerciseLogScalarFieldEnum | Prisma.ExerciseLogScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1163,6 +1167,7 @@ export type ExerciseLogFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Filter by unique combinations of ExerciseLogs.
    */
   distinct?: Prisma.ExerciseLogScalarFieldEnum | Prisma.ExerciseLogScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1185,6 +1190,7 @@ export type ExerciseLogCreateArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data needed to create a ExerciseLog.
    */
   data: Prisma.XOR<Prisma.ExerciseLogCreateInput, Prisma.ExerciseLogUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1245,6 +1251,7 @@ export type ExerciseLogUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Choose, which ExerciseLog to update.
    */
   where: Prisma.ExerciseLogWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1323,6 +1330,7 @@ export type ExerciseLogUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * In case the ExerciseLog was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.ExerciseLogUpdateInput, Prisma.ExerciseLogUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1345,6 +1353,7 @@ export type ExerciseLogDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter which ExerciseLog to delete.
    */
   where: Prisma.ExerciseLogWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

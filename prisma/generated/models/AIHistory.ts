@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model AIHistory
@@ -560,7 +560,7 @@ export type $AIHistoryPayload<ExtArgs extends runtime.Types.Extensions.InternalA
 export type AIHistoryGetPayload<S extends boolean | null | undefined | AIHistoryDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$AIHistoryPayload, S>
 
 export type AIHistoryCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<AIHistoryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<AIHistoryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: AIHistoryCountAggregateInputType | true
   }
 
@@ -1008,6 +1008,7 @@ export type AIHistoryFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Filter, which AIHistory to fetch.
    */
   where: Prisma.AIHistoryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1030,6 +1031,7 @@ export type AIHistoryFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensi
    * Filter, which AIHistory to fetch.
    */
   where: Prisma.AIHistoryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1082,6 +1084,7 @@ export type AIHistoryFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter by unique combinations of AIHistories.
    */
   distinct?: Prisma.AIHistoryScalarFieldEnum | Prisma.AIHistoryScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1134,6 +1137,7 @@ export type AIHistoryFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    * Filter by unique combinations of AIHistories.
    */
   distinct?: Prisma.AIHistoryScalarFieldEnum | Prisma.AIHistoryScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1186,6 +1190,7 @@ export type AIHistoryFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter by unique combinations of AIHistories.
    */
   distinct?: Prisma.AIHistoryScalarFieldEnum | Prisma.AIHistoryScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1208,6 +1213,7 @@ export type AIHistoryCreateArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * The data needed to create a AIHistory.
    */
   data: Prisma.XOR<Prisma.AIHistoryCreateInput, Prisma.AIHistoryUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1268,6 +1274,7 @@ export type AIHistoryUpdateArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Choose, which AIHistory to update.
    */
   where: Prisma.AIHistoryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1346,6 +1353,7 @@ export type AIHistoryUpsertArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * In case the AIHistory was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.AIHistoryUpdateInput, Prisma.AIHistoryUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1368,6 +1376,7 @@ export type AIHistoryDeleteArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Filter which AIHistory to delete.
    */
   where: Prisma.AIHistoryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

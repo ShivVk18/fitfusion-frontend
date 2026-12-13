@@ -4,7 +4,6 @@ import { MealsScreen } from "@/components/meals/MealsScreen";
 import { getAuthUser } from "@/lib/auth";
 import { istHour } from "@/lib/dates";
 import { slotForHour, toDietPlan } from "@/lib/meals";
-import { dietService } from "@/services/diet.service";
 import { todayService } from "@/services/today.service";
 
 export const metadata: Metadata = { title: "Meals" };
@@ -12,10 +11,7 @@ export const metadata: Metadata = { title: "Meals" };
 export default async function MealsPage() {
   const user = await getAuthUser();
   if (!user) return null;
-  const [today, diets] = await Promise.all([
-    todayService.getToday(user.id),
-    dietService.getDiets(user.id),
-  ]);
+  const data = await todayService.getMeals(user.id);
 
   return (
     <>
@@ -24,11 +20,11 @@ export default async function MealsPage() {
         text="Add what the mess served. I'll count the protein and find the cheapest way to fill the gap."
       />
       <MealsScreen
-        mealLog={today.mealLog}
+        mealLog={data.mealLog}
         slot={slotForHour(istHour())}
-        target={today.proteinTarget}
-        addOnSpend={today.addOnSpend}
-        plan={toDietPlan(diets)}
+        target={data.proteinTarget}
+        addOnSpend={data.addOnSpend}
+        plan={toDietPlan(data.plan ? [data.plan] : [])}
       />
     </>
   );

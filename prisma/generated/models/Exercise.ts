@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Exercise
@@ -538,7 +538,7 @@ export type $ExercisePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type ExerciseGetPayload<S extends boolean | null | undefined | ExerciseDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$ExercisePayload, S>
 
 export type ExerciseCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<ExerciseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<ExerciseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: ExerciseCountAggregateInputType | true
   }
 
@@ -985,6 +985,7 @@ export type ExerciseFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter, which Exercise to fetch.
    */
   where: Prisma.ExerciseWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1007,6 +1008,7 @@ export type ExerciseFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    * Filter, which Exercise to fetch.
    */
   where: Prisma.ExerciseWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1059,6 +1061,7 @@ export type ExerciseFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter by unique combinations of Exercises.
    */
   distinct?: Prisma.ExerciseScalarFieldEnum | Prisma.ExerciseScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1111,6 +1114,7 @@ export type ExerciseFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    * Filter by unique combinations of Exercises.
    */
   distinct?: Prisma.ExerciseScalarFieldEnum | Prisma.ExerciseScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1163,6 +1167,7 @@ export type ExerciseFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Filter by unique combinations of Exercises.
    */
   distinct?: Prisma.ExerciseScalarFieldEnum | Prisma.ExerciseScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1185,6 +1190,7 @@ export type ExerciseCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data needed to create a Exercise.
    */
   data: Prisma.XOR<Prisma.ExerciseCreateInput, Prisma.ExerciseUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1245,6 +1251,7 @@ export type ExerciseUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Choose, which Exercise to update.
    */
   where: Prisma.ExerciseWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1323,6 +1330,7 @@ export type ExerciseUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * In case the Exercise was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.ExerciseUpdateInput, Prisma.ExerciseUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1345,6 +1353,7 @@ export type ExerciseDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Filter which Exercise to delete.
    */
   where: Prisma.ExerciseWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

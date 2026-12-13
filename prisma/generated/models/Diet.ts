@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Diet
@@ -764,7 +764,7 @@ export type $DietPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type DietGetPayload<S extends boolean | null | undefined | DietDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$DietPayload, S>
 
 export type DietCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<DietFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<DietFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: DietCountAggregateInputType | true
   }
 
@@ -1218,6 +1218,7 @@ export type DietFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Filter, which Diet to fetch.
    */
   where: Prisma.DietWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1240,6 +1241,7 @@ export type DietFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    * Filter, which Diet to fetch.
    */
   where: Prisma.DietWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1292,6 +1294,7 @@ export type DietFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Filter by unique combinations of Diets.
    */
   distinct?: Prisma.DietScalarFieldEnum | Prisma.DietScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1344,6 +1347,7 @@ export type DietFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.In
    * Filter by unique combinations of Diets.
    */
   distinct?: Prisma.DietScalarFieldEnum | Prisma.DietScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1396,6 +1400,7 @@ export type DietFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Filter by unique combinations of Diets.
    */
   distinct?: Prisma.DietScalarFieldEnum | Prisma.DietScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1418,6 +1423,7 @@ export type DietCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * The data needed to create a Diet.
    */
   data: Prisma.XOR<Prisma.DietCreateInput, Prisma.DietUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1478,6 +1484,7 @@ export type DietUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Choose, which Diet to update.
    */
   where: Prisma.DietWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1556,6 +1563,7 @@ export type DietUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * In case the Diet was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.DietUpdateInput, Prisma.DietUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1578,6 +1586,7 @@ export type DietDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Filter which Diet to delete.
    */
   where: Prisma.DietWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

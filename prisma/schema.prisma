@@ -1,6 +1,8 @@
 generator client {
-  provider = "prisma-client"
-  output   = "./generated"
+  provider        = "prisma-client"
+  output          = "./generated"
+  // Loads related rows in the same trip to the database instead of one trip per level.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

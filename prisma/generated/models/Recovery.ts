@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Recovery
@@ -790,7 +790,7 @@ export type $RecoveryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type RecoveryGetPayload<S extends boolean | null | undefined | RecoveryDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$RecoveryPayload, S>
 
 export type RecoveryCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<RecoveryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<RecoveryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: RecoveryCountAggregateInputType | true
   }
 
@@ -1242,6 +1242,7 @@ export type RecoveryFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter, which Recovery to fetch.
    */
   where: Prisma.RecoveryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1264,6 +1265,7 @@ export type RecoveryFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    * Filter, which Recovery to fetch.
    */
   where: Prisma.RecoveryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1316,6 +1318,7 @@ export type RecoveryFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter by unique combinations of Recoveries.
    */
   distinct?: Prisma.RecoveryScalarFieldEnum | Prisma.RecoveryScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1368,6 +1371,7 @@ export type RecoveryFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    * Filter by unique combinations of Recoveries.
    */
   distinct?: Prisma.RecoveryScalarFieldEnum | Prisma.RecoveryScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1420,6 +1424,7 @@ export type RecoveryFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Filter by unique combinations of Recoveries.
    */
   distinct?: Prisma.RecoveryScalarFieldEnum | Prisma.RecoveryScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1442,6 +1447,7 @@ export type RecoveryCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data needed to create a Recovery.
    */
   data: Prisma.XOR<Prisma.RecoveryCreateInput, Prisma.RecoveryUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1502,6 +1508,7 @@ export type RecoveryUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Choose, which Recovery to update.
    */
   where: Prisma.RecoveryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1580,6 +1587,7 @@ export type RecoveryUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * In case the Recovery was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.RecoveryUpdateInput, Prisma.RecoveryUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1602,6 +1610,7 @@ export type RecoveryDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Filter which Recovery to delete.
    */
   where: Prisma.RecoveryWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

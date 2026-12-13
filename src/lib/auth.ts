@@ -1,3 +1,4 @@
+import { cache } from "react";
 import jwt from "jsonwebtoken";
 import { cookies, headers } from "next/headers";
 import { prisma } from "./prisma";
@@ -46,7 +47,8 @@ export function getCookieOptions(isRefresh = false) {
   };
 }
 
-export async function getAuthUser(): Promise<AuthUser | null> {
+/** Cached per request, so the layout and the page share one lookup. */
+export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
   try {
     const cookieStore = await cookies();
     const headerStore = await headers();
@@ -79,7 +81,7 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   } catch {
     return null;
   }
-}
+});
 
 export function verifyRefreshToken(token: string): { id: string } | null {
   try {

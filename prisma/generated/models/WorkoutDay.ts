@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model WorkoutDay
@@ -578,7 +578,7 @@ export type $WorkoutDayPayload<ExtArgs extends runtime.Types.Extensions.Internal
 export type WorkoutDayGetPayload<S extends boolean | null | undefined | WorkoutDayDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$WorkoutDayPayload, S>
 
 export type WorkoutDayCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<WorkoutDayFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<WorkoutDayFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: WorkoutDayCountAggregateInputType | true
   }
 
@@ -1024,6 +1024,7 @@ export type WorkoutDayFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.In
    * Filter, which WorkoutDay to fetch.
    */
   where: Prisma.WorkoutDayWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1046,6 +1047,7 @@ export type WorkoutDayFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extens
    * Filter, which WorkoutDay to fetch.
    */
   where: Prisma.WorkoutDayWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1098,6 +1100,7 @@ export type WorkoutDayFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Filter by unique combinations of WorkoutDays.
    */
   distinct?: Prisma.WorkoutDayScalarFieldEnum | Prisma.WorkoutDayScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1150,6 +1153,7 @@ export type WorkoutDayFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensi
    * Filter by unique combinations of WorkoutDays.
    */
   distinct?: Prisma.WorkoutDayScalarFieldEnum | Prisma.WorkoutDayScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1202,6 +1206,7 @@ export type WorkoutDayFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter by unique combinations of WorkoutDays.
    */
   distinct?: Prisma.WorkoutDayScalarFieldEnum | Prisma.WorkoutDayScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1224,6 +1229,7 @@ export type WorkoutDayCreateArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * The data needed to create a WorkoutDay.
    */
   data: Prisma.XOR<Prisma.WorkoutDayCreateInput, Prisma.WorkoutDayUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1284,6 +1290,7 @@ export type WorkoutDayUpdateArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Choose, which WorkoutDay to update.
    */
   where: Prisma.WorkoutDayWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1362,6 +1369,7 @@ export type WorkoutDayUpsertArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * In case the WorkoutDay was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.WorkoutDayUpdateInput, Prisma.WorkoutDayUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1384,6 +1392,7 @@ export type WorkoutDayDeleteArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Filter which WorkoutDay to delete.
    */
   where: Prisma.WorkoutDayWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

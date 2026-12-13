@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Progress
@@ -674,7 +674,7 @@ export type $ProgressPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type ProgressGetPayload<S extends boolean | null | undefined | ProgressDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$ProgressPayload, S>
 
 export type ProgressCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<ProgressFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<ProgressFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: ProgressCountAggregateInputType | true
   }
 
@@ -1125,6 +1125,7 @@ export type ProgressFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter, which Progress to fetch.
    */
   where: Prisma.ProgressWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1147,6 +1148,7 @@ export type ProgressFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    * Filter, which Progress to fetch.
    */
   where: Prisma.ProgressWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1199,6 +1201,7 @@ export type ProgressFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter by unique combinations of Progresses.
    */
   distinct?: Prisma.ProgressScalarFieldEnum | Prisma.ProgressScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1251,6 +1254,7 @@ export type ProgressFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    * Filter by unique combinations of Progresses.
    */
   distinct?: Prisma.ProgressScalarFieldEnum | Prisma.ProgressScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1303,6 +1307,7 @@ export type ProgressFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Filter by unique combinations of Progresses.
    */
   distinct?: Prisma.ProgressScalarFieldEnum | Prisma.ProgressScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1325,6 +1330,7 @@ export type ProgressCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data needed to create a Progress.
    */
   data: Prisma.XOR<Prisma.ProgressCreateInput, Prisma.ProgressUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1385,6 +1391,7 @@ export type ProgressUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Choose, which Progress to update.
    */
   where: Prisma.ProgressWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1463,6 +1470,7 @@ export type ProgressUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * In case the Progress was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.ProgressUpdateInput, Prisma.ProgressUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1485,6 +1493,7 @@ export type ProgressDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Filter which Progress to delete.
    */
   where: Prisma.ProgressWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

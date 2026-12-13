@@ -10,6 +10,23 @@ const byDayNumber = (a: { day: string }, b: { day: string }) =>
 /** Diet records that are targets or plans, not a log of what was eaten. */
 export const notMessLog = { OR: [{ dietType: null }, { dietType: { not: MESS_LOG } }] };
 
+const mealRecordsThisMonth = (userId: string) => {
+  const today = istDay();
+  return prisma.diet.findMany({
+    where: { userId, dietType: MESS_LOG, date: { gte: `${today.slice(0, 7)}-01`, lte: today } },
+    orderBy: { createdAt: "asc" },
+  });
+};
+
+const addOnTotal = (records: Array<{ meals: unknown }>) =>
+  records.reduce((sum, r) => sum + plateTotals(parseMeals(r.meals)).cost, 0);
+
+function todaysMealLog(records: Array<{ id: string; date: string | null; meals: unknown }>): MealLog | null {
+  const date = istDay();
+  const record = records.find((r) => r.date === date);
+  return record ? { id: record.id, date, meals: parseMeals(record.meals) } : null;
+}
+
 function volume(exercises: Array<{ sets: string; reps: string; weight: string }>) {
   return exercises.reduce(
     (sum, ex) =>
@@ -21,9 +38,29 @@ function volume(exercises: Array<{ sets: string; reps: string; weight: string }>
 
 /** Everything the Today screen and the coach need to know, from the user's own records. */
 export const todayService = {
+  /** Only what the coach page needs. */
+  async getAddOnSpend(userId: string) {
+    return addOnTotal(await mealRecordsThisMonth(userId));
+  },
+
+  /** Only what the Meals page needs. */
+  async getMeals(userId: string) {
+    const [user, lastWeighIn, plan, mealRecords] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { weight: true } }),
+      prisma.progress.findFirst({ where: { userId }, orderBy: { date: "desc" }, select: { weight: true } }),
+      prisma.diet.findFirst({ where: { userId, ...notMessLog }, orderBy: { createdAt: "desc" } }),
+      mealRecordsThisMonth(userId),
+    ]);
+    return {
+      mealLog: todaysMealLog(mealRecords),
+      addOnSpend: addOnTotal(mealRecords),
+      proteinTarget: proteinTarget(plan?.protein, lastWeighIn?.weight ?? user?.weight),
+      plan,
+    };
+  },
+
   async getToday(userId: string) {
     const today = istDay();
-    const monthStart = `${today.slice(0, 7)}-01`;
 
     const [user, plan, logs, weights, checkIn, target, mealRecords, lastChat] = await Promise.all([
       prisma.user.findUnique({
@@ -57,20 +94,14 @@ export const todayService = {
         where: { userId, ...notMessLog },
         orderBy: { createdAt: "desc" },
       }),
-      prisma.diet.findMany({
-        where: { userId, dietType: MESS_LOG, date: { gte: monthStart, lte: today } },
-        orderBy: { createdAt: "asc" },
-      }),
+      mealRecordsThisMonth(userId),
       prisma.aIHistory.findFirst({
         where: { userId, requestType: "CHAT" },
         orderBy: { createdAt: "desc" },
       }),
     ]);
 
-    const todaysRecord = mealRecords.find((r) => r.date === today);
-    const mealLog: MealLog | null = todaysRecord
-      ? { id: todaysRecord.id, date: today, meals: parseMeals(todaysRecord.meals) }
-      : null;
+    const mealLog = todaysMealLog(mealRecords);
 
     // Plans say "Day 1", not "Monday", so move one day along per finished session.
     const days = [...(plan?.days ?? [])].sort(byDayNumber);
@@ -111,7 +142,7 @@ export const todayService = {
       proteinTarget: proteinTarget(target?.protein, latestWeight),
       mealLog,
       eaten: plateTotals(mealLog?.meals ?? []),
-      addOnSpend: mealRecords.reduce((sum, r) => sum + plateTotals(parseMeals(r.meals)).cost, 0),
+      addOnSpend: addOnTotal(mealRecords),
       plateaus: findPlateaus({
         weights: weights.map((w) => ({ date: w.date, weight: parseFloat(w.weight) || 0 })),
         sessions: logs,

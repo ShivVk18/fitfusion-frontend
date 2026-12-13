@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Coach" };
 export default async function CoachPage() {
   const user = await getAuthUser();
   if (!user) return null;
-  const [records, today] = await Promise.all([
+  const [records, addOnSpend] = await Promise.all([
     aiService.getAiHistory(user.id),
-    todayService.getToday(user.id),
+    todayService.getAddOnSpend(user.id),
   ]);
 
   const history = records
@@ -31,7 +31,7 @@ export default async function CoachPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Ask your coach" text="English or Hinglish, both are fine." />
-      <CoachChat history={history} addOnSpend={today.addOnSpend} />
+      <CoachChat history={history} addOnSpend={addOnSpend} />
     </div>
   );
 }

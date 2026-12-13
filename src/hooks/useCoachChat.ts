@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { errorText } from "@/lib/api-client";
 import type { CoachBudget } from "@/services/prompts";
 
@@ -13,6 +14,7 @@ export interface ChatMessage {
 /** Sends a question and fills in the reply as it streams. */
 export function useCoachChat(initial: ChatMessage[], budget?: CoachBudget) {
   const [messages, setMessages] = useState(initial);
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   async function send(text: string) {
@@ -41,6 +43,8 @@ export function useCoachChat(initial: ChatMessage[], budget?: CoachBudget) {
         setReply({ role: "coach", text: reply });
       }
       if (!reply) throw new Error("The coach had nothing to say. Try asking another way.");
+      // Other pages keep the old chat for a few minutes unless told otherwise.
+      router.refresh();
     } catch (error) {
       setReply({
         role: "coach",
