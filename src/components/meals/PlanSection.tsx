@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { MealPlanCard } from "@/components/meals/MealPlanCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { api, errorText } from "@/lib/api-client";
+import { api, errorText, fetchSignedIn } from "@/lib/api-client";
 import { DIETS, type FoodPreference } from "@/lib/food";
 import type { DietPlan } from "@/lib/meals";
 
@@ -26,7 +26,7 @@ export function PlanSection({
   monthlyLimit: number | null;
 }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<"target" | "plan" | "delete" | null>(null);
+  const [busy, setBusy] = useState<"target" | "plan" | "delete" | "download" | null>(null);
   const [setup, setSetup] = useState("Hostel mess, no kitchen");
   const [protein, setProtein] = useState("");
 
@@ -36,6 +36,23 @@ export function PlanSection({
       await work();
       toast.success(done);
       router.refresh();
+    } catch (error) {
+      toast.error(errorText(error));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** Saves the plan as a PNG chart, made on the server so it looks the same on every phone. */
+  async function download() {
+    setBusy("download");
+    try {
+      const res = await fetchSignedIn("/api/v1/share/diet");
+      if (!res.ok) throw new Error("Could not make your diet chart. Please try again.");
+      const url = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement("a"), { href: url, download: "fitfusion-diet-chart.png" }).click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      toast.success("Diet chart downloaded");
     } catch (error) {
       toast.error(errorText(error));
     } finally {
@@ -139,41 +156,13 @@ export function PlanSection({
       </div>
 
       {plan && plan.meals.length > 0 && (
-        <Card className="mt-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <CardTitle>Today could look like this</CardTitle>
-              <p className="num mt-2 text-sm">
-                {plan.protein} protein, {plan.calories} kcal
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Delete this meal plan"
-              disabled={busy !== null}
-              onClick={() =>
-                void run("delete", () => api(`/diet/${plan.id}`, { method: "DELETE" }), "Plan deleted")
-              }
-            >
-              <Trash2 aria-hidden />
-            </Button>
-          </div>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 bento:grid-cols-4">
-            {plan.meals.map((meal, i) => (
-              <li key={`${meal.name}-${i}`} className="tile p-4">
-                <p className="flex justify-between gap-2 font-semibold">
-                  {meal.name} <span className="num">{meal.protein}</span>
-                </p>
-                <ul className="mt-2 space-y-1 text-sm">
-                  {meal.items.map((item, j) => (
-                    <li key={j}>{item}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <MealPlanCard
+          plan={plan}
+          busy={busy !== null}
+          downloading={busy === "download"}
+          onDownload={() => void download()}
+          onDelete={() => void run("delete", () => api(`/diet/${plan.id}`, { method: "DELETE" }), "Plan deleted")}
+        />
       )}
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { VoiceWave } from "@/components/landing/motion";
 import { cn } from "@/lib/utils";
 
 const LINE = "3 more reps, bhai.";
@@ -18,7 +19,8 @@ export function VoiceToggle() {
 
   return (
     <div className="mt-auto pt-10">
-      <p className="tile px-4 py-3">{on ? `“${LINE}”` : "Silent. Only the numbers move."}</p>
+      <VoiceWave on={on} />
+      <p className="tile mt-4 px-4 py-3">{on ? `“${LINE}”` : "Silent. Only the numbers move."}</p>
       <button
         type="button"
         role="switch"

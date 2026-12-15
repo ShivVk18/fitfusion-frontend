@@ -219,16 +219,46 @@ class VoiceEngine {
       return;
     }
     this.prepare([text]);
+    // Once the coach voice is running, switching to the robotic browser voice for one line sounds
+    // worse than skipping it: lines are made ahead of time, so this only happens for a stray cue.
+    if (this.state.status === "ready") return;
     this.browserSpeak(text);
+  }
+
+  private browserVoice: SpeechSynthesisVoice | null = null;
+
+  /**
+   * Picks the most natural English voice the device has. Neural and "enhanced" voices sound
+   * human; the default compact ones sound robotic, so rank by name before falling back.
+   */
+  private pickBrowserVoice() {
+    if (this.browserVoice) return this.browserVoice;
+    const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
+    const score = (v: SpeechSynthesisVoice) => {
+      const name = v.name.toLowerCase();
+      let s = 0;
+      if (/natural|neural|online/.test(name)) s += 8;
+      if (/premium|enhanced|siri/.test(name)) s += 6;
+      if (/google/.test(name)) s += 4;
+      if (/samantha|ava|allison|serena|daniel|karen|moira|tessa/.test(name)) s += 3;
+      if (v.lang === "en-IN") s += 2;
+      else if (/en-(gb|us|au)/i.test(v.lang)) s += 1;
+      if (/compact|espeak|robot|novelty|bad news|bells|whisper|zarvox|trinoids/.test(name)) s -= 10;
+      return s;
+    };
+    const best = voices.sort((a, b) => score(b) - score(a))[0] ?? null;
+    // Voices load late on some browsers: only cache once the list is real.
+    if (voices.length) this.browserVoice = best;
+    return best;
   }
 
   private browserSpeak(text: string) {
     if (!("speechSynthesis" in window)) return;
     const line = new SpeechSynthesisUtterance(text);
     line.volume = this.settings.volume;
-    const voices = speechSynthesis.getVoices();
-    line.voice =
-      voices.find((v) => v.lang === "en-IN") ?? voices.find((v) => v.lang.startsWith("en")) ?? null;
+    line.voice = this.pickBrowserVoice();
+    line.rate = 1.02;
+    line.pitch = 1;
     speechSynthesis.speak(line);
   }
 

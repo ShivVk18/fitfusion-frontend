@@ -105,14 +105,18 @@ test("timer walks through a rep workout", () => {
   assert.equal(planSeconds(plan), 8 + 30 + 60 + 30);
   assert.equal(positionAt(plan, 8).segment.kind, "work");
   assert.equal(positionAt(plan, 8 + 21).repsDone, 7);
-  assert.equal(cueAt(plan, 8 + 21, "key"), "3 more reps, bhai");
+  assert.equal(cueAt(plan, 8 + 21, "key"), "Three more reps, bhai!");
   assert.equal(cueAt(plan, 8 + 3, "key"), null);
-  assert.equal(cueAt(plan, 8 + 3, "every"), "1");
-  assert.equal(cueAt(plan, 4, "few"), "Three, two, one, go");
+  assert.equal(cueAt(plan, 8 + 3, "every"), "One.");
+  assert.equal(cueAt(plan, 4, "few"), "Three. Two. One. Go!");
   assert.equal(cueAt(plan, 38, "few"), "Rest");
   assert.equal(cueAt(plan, 38 + 53, "few"), "Last set");
   assert.equal(cueAt(plan, 38 + 50, "key"), "Ten seconds left");
-  assert.equal(cueAt(plan, planSeconds(plan), "few"), "Great work");
+  assert.equal(cueAt(plan, planSeconds(plan), "few"), "Great work!");
+  // The tenth rep is counted too, together with the line that follows it.
+  assert.equal(cueAt(plan, 8 + 27, "every"), "Nine.");
+  assert.equal(cueAt(plan, 38, "every"), "Ten. Rest.");
+  assert.equal(cueAt(plan, planSeconds(plan), "every"), "Ten. Great work!");
   assert.ok(positionAt(plan, 9999).done);
 });
 
@@ -120,7 +124,7 @@ test("every mode builds, ends, and lists its lines", () => {
   for (const mode of ["reps", "rest", "emom", "interval"] as const) {
     const plan = buildPlan({ ...DEFAULT_TIMER, mode });
     assert.ok(planSeconds(plan) > 0);
-    assert.equal(planLines(plan, "every").at(-1), "Great work");
+    assert.ok(planLines(plan, "every").at(-1)?.endsWith("Great work!"));
   }
 });
 

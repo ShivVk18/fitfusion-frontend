@@ -17,7 +17,7 @@ import { useCoachVoice } from "@/hooks/useCoachVoice";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { api, errorText } from "@/lib/api-client";
 import { istDay } from "@/lib/dates";
-import { COMMON_CUES, formatClock } from "@/lib/timer/plan";
+import { COMMON_CUES, formatClock, repWord } from "@/lib/timer/plan";
 
 export interface LiveExercise {
   name: string;
@@ -118,7 +118,7 @@ export function LiveWorkout({
   function countRep() {
     const next = reps + 1;
     setReps(next);
-    say(targetReps - next === 3 ? "3 more reps, bhai" : String(next));
+    say(targetReps - next === 3 ? "Three more reps, bhai!" : repWord(next));
   }
 
   function goTo(next: number) {

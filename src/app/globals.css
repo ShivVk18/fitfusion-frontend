@@ -302,3 +302,91 @@
     transition-delay: 0s !important;
   }
 }
+
+/* The lime dot that rides the hero curve, like a pace marker. */
+@keyframes ff-pace {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* Side panel (timer settings): slides in from the right over a soft, blurred backdrop. */
+dialog.sheet {
+  position: fixed;
+  inset: 12px 12px 12px auto;
+  margin: 0;
+  width: min(460px, calc(100vw - 24px));
+  height: auto;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 40px 80px -30px rgba(15, 23, 32, 0.45);
+  translate: calc(100% + 24px) 0;
+  transition:
+    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+dialog.sheet[open] {
+  translate: 0 0;
+}
+@starting-style {
+  dialog.sheet[open] {
+    translate: calc(100% + 24px) 0;
+  }
+}
+dialog.sheet::backdrop {
+  background: rgba(15, 23, 32, 0);
+  backdrop-filter: blur(0);
+  transition:
+    background 0.45s ease,
+    backdrop-filter 0.45s ease,
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgba(15, 23, 32, 0.28);
+  backdrop-filter: blur(6px);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background: rgba(15, 23, 32, 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/* No visible scrollbars on the page or the sidebar: both still scroll with wheel, touch and keys. */
+html,
+.no-scrollbar {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Auth forms: a soft lift for the card and a clear, calm focus state on fields. */
+.auth-card {
+  box-shadow: 0 40px 80px -40px rgba(15, 23, 32, 0.28);
+}
+.dark .auth-card {
+  box-shadow:
+    0 40px 80px -40px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px var(--line);
+}
+.auth-field {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.auth-field:focus {
+  outline: none;
+  background: var(--card);
+  border-color: var(--olive);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 40%, transparent);
+}

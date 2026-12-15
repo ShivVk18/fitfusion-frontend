@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Camera, Mic, Utensils, Wallet } from "lucide-react";
 import { FaqList } from "@/components/landing/Faq";
+import { ChatPlay, CheckInDots, GrowBar, MealChips, StepsProgress } from "@/components/landing/motion";
 import { VoiceToggle } from "@/components/landing/VoiceToggle";
 import { Badge } from "@/components/ui/badge";
 import { ArrowDot, buttonVariants } from "@/components/ui/button";
@@ -55,14 +56,11 @@ export function Features() {
         <Card as="article" tone="sky" className="flex h-full min-h-[420px] flex-col">
           <Utensils className="size-7" aria-hidden />
           <h3 className="mt-6 text-[28px]">Mess meal builder: Type today&apos;s menu. Get your plate.</h3>
-          <ul aria-label="Sample plate" className="mt-auto flex flex-wrap gap-2 pt-10">
-            {MENU.map((dish) => (
-              <li key={dish.id} className="pill pill-glass">
-                {dish.name} · {dish.protein} g
-              </li>
-            ))}
-            <li className="pill pill-lime">+ 2 boiled eggs · 12 g</li>
-          </ul>
+          <MealChips
+            items={MENU.map((dish) => `${dish.name} · ${dish.protein} g`)}
+            suggestion="+ 2 boiled eggs · 12 g"
+            className="mt-auto flex flex-wrap gap-2 pt-10"
+          />
         </Card>
       </Rise>
       <Rise index={2}>
@@ -72,17 +70,12 @@ export function Features() {
           <h3 className="mt-4 text-[28px]">Budget protein planner</h3>
           <p className="mt-2 text-muted">Cheapest protein first, at prices you can change.</p>
           <ul className="mt-auto space-y-4 pt-8">
-            {PRICED.map((source) => (
+            {PRICED.map((source, i) => (
               <li key={source.id}>
                 <p className="num flex justify-between gap-3">
                   {source.name} <span className="text-muted">₹{source.costPerGram.toFixed(1)}/g</span>
                 </p>
-                <div aria-hidden className="mt-2 h-2.5 rounded-full bg-line">
-                  <div
-                    className="h-full rounded-full bg-olive"
-                    style={{ width: `${(source.costPerGram / PRICIEST) * 100}%` }}
-                  />
-                </div>
+                <GrowBar ratio={source.costPerGram / PRICIEST} index={i} />
               </li>
             ))}
           </ul>
@@ -110,7 +103,8 @@ export function HowItWorks() {
         <h2 className={cn(heading, "max-w-[15ch]")}>From mess menu to plan in three steps.</h2>
         <p className="max-w-[34ch] text-muted">It takes a few minutes once. After that, just show up and train.</p>
       </div>
-      <ol className="mt-10 grid gap-5 sm:grid-cols-2 wide:grid-cols-3">
+      <StepsProgress>
+      <ol className="grid gap-5 sm:grid-cols-2 wide:grid-cols-3">
         <li className="min-w-0">
           <Rise className="h-full">
             <Card className="flex h-full flex-col">
@@ -158,6 +152,7 @@ export function HowItWorks() {
           </Rise>
         </li>
       </ol>
+      </StepsProgress>
     </section>
   );
 }
@@ -209,36 +204,18 @@ export function CoachPreview() {
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Rise className="sm:col-span-2">
-          <Card as="article" aria-label="Example chat" className="space-y-3">
-            <p className="ml-auto w-fit max-w-[85%] rounded-[22px] rounded-br-md bg-ink px-4.5 py-3 text-bg">
-              Aaj mess mein sirf dal chawal hai, protein kaise pura karun?
-            </p>
-            <p className="w-fit max-w-[85%] rounded-[22px] rounded-bl-md bg-chip px-4.5 py-3">
-              Dal ki do katori lo, aur 50 g soya chunks garam paani mein bhigo do.
-              Bas ₹10 mein 26 g protein aur.
-            </p>
+          <Card as="article" aria-label="Example chat">
+            <ChatPlay
+              question="Aaj mess mein sirf dal chawal hai, protein kaise pura karun?"
+              answer="Dal ki do katori lo, aur 50 g soya chunks garam paani mein bhigo do. Bas ₹10 mein 26 g protein aur."
+            />
           </Card>
         </Rise>
         <Rise index={1}>
           <Card as="article" className="h-full">
             <h3 className="text-xl">Recovery check-in</h3>
             <p className="mt-2 text-muted">Four taps, one clear answer.</p>
-            <ul className="mt-6 flex gap-4">
-              {CHECK_IN.map(({ letter, label, on }) => (
-                <li key={letter} className="text-center text-sm text-muted">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "mb-2 grid size-13 place-items-center rounded-full text-lg",
-                      on ? "bg-lime text-night" : "bg-chip text-ink"
-                    )}
-                  >
-                    {letter}
-                  </span>
-                  {label}
-                </li>
-              ))}
-            </ul>
+            <CheckInDots items={CHECK_IN} />
           </Card>
         </Rise>
         {!menuScanEnabled && (

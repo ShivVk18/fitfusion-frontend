@@ -41,9 +41,10 @@ const MORE: NavItem[] = [
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
+/** Same look as the landing navbar links: a white pill with a thin border marks where you are. */
 const circle =
-  "grid size-11 shrink-0 place-items-center rounded-full transition-colors sm:size-[52px] [&_svg]:size-[22px]";
-const idle = "text-muted hover:bg-chip hover:text-ink";
+  "grid size-11 shrink-0 place-items-center rounded-full border transition-colors duration-200 sm:size-[52px] [&_svg]:size-[22px] [&_svg]:stroke-[1.7]";
+const idle = "border-transparent text-muted hover:bg-card hover:text-ink";
 
 /** A rail on the left, which turns into a bar at the top at 900px and below. */
 export function AppShell({
@@ -72,7 +73,7 @@ export function AppShell({
         className={cn(
           circle,
           active
-            ? "bg-olive text-white shadow-[0_10px_24px_-8px_rgba(143,168,44,0.8),0_0_0_6px_rgba(143,168,44,0.18)]"
+            ? "border-line bg-card text-ink"
             : idle,
           className
         )}
@@ -87,7 +88,7 @@ export function AppShell({
       <div className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col gap-6 p-3 sm:p-5 bento:flex-row bento:gap-7">
         <nav
           aria-label="Main"
-          className="sticky top-3 z-40 flex items-center justify-between gap-1 rounded-[26px] bg-card p-2 sm:top-5 sm:px-4 bento:h-[calc(100dvh-40px)] bento:w-[84px] bento:shrink-0 bento:flex-col bento:justify-start bento:gap-2.5 bento:overflow-y-auto bento:rounded-[30px] bento:px-0 bento:py-5 max-bento:shadow-[0_20px_50px_-30px_rgba(15,23,32,0.35)]"
+          className="sticky top-3 z-40 flex items-center justify-between gap-1 rounded-[26px] border border-line bg-[var(--nav)] p-2 shadow-[0_20px_50px_-30px_rgba(15,23,32,0.35)] backdrop-blur-[18px] sm:top-5 sm:px-4 bento:h-[calc(100dvh-40px)] bento:w-[84px] bento:shrink-0 bento:flex-col bento:justify-start bento:gap-2.5 bento:overflow-y-auto no-scrollbar bento:rounded-[30px] bento:px-0 bento:py-5"
         >
           <Link
             href="/dashboard"

@@ -37,6 +37,27 @@ function load(device: "webgpu" | "wasm") {
   });
 }
 
+/**
+ * Trims the model's leading and trailing silence (so a cue lands on its second, not a beat late)
+ * and fades the edges over a few milliseconds, which removes the click at the start and end.
+ */
+function tidy(samples: Float32Array, sampleRate: number) {
+  const quiet = 0.01;
+  let start = 0;
+  let end = samples.length;
+  while (start < end && Math.abs(samples[start]) < quiet) start++;
+  while (end > start && Math.abs(samples[end - 1]) < quiet) end--;
+  const pad = Math.round(sampleRate * 0.03);
+  const clip = samples.slice(Math.max(0, start - pad), Math.min(samples.length, end + pad * 3));
+  const fade = Math.min(Math.round(sampleRate * 0.012), Math.floor(clip.length / 2));
+  for (let i = 0; i < fade; i++) {
+    const g = i / fade;
+    clip[i] *= g;
+    clip[clip.length - 1 - i] *= g;
+  }
+  return clip;
+}
+
 /** 16-bit mono WAV: half the size of the float audio the model returns. */
 function toWav(samples: Float32Array, sampleRate: number) {
   const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
@@ -78,7 +99,7 @@ async function handle(request: WorkerRequest) {
   try {
     if (!tts) throw new Error("Model not loaded");
     const audio = await tts.generate(text, { voice: voice as Voice });
-    const wav = toWav(audio.audio, audio.sampling_rate);
+    const wav = toWav(tidy(audio.audio, audio.sampling_rate), audio.sampling_rate);
     reply({ type: "audio", text, voice, wav }, [wav]);
   } catch {
     reply({ type: "speak-failed", text, voice });

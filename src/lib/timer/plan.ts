@@ -46,12 +46,21 @@ export interface Segment {
 }
 
 export const COMMON_CUES = {
-  countIn: "Three, two, one, go",
+  // Full stops give the voice a real beat between numbers; commas run them together.
+  countIn: "Three. Two. One. Go!",
   rest: "Rest",
   tenLeft: "Ten seconds left",
   lastSet: "Last set",
-  done: "Great work",
+  done: "Great work!",
 } as const;
+
+const NUMBER_WORDS = [
+  "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+  "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty",
+];
+
+/** Rep counts as words: the voice model says "Six." far more naturally than a bare "6". */
+export const repWord = (n: number) => `${NUMBER_WORDS[n] ?? n}.`;
 
 const READY_SECONDS = 8;
 const COUNT_IN_AT = 4;
@@ -138,10 +147,15 @@ export function positionAt(plan: Segment[], elapsed: number): Position {
 /** What the coach says at this exact second, or null. */
 export function cueAt(plan: Segment[], elapsed: number, frequency: CueFrequency): string | null {
   const pos = positionAt(plan, elapsed);
-  if (pos.done) return COMMON_CUES.done;
-
   const { segment, remaining, index } = pos;
   const into = segment.seconds - remaining;
+
+  // The last rep finishes on the same second the next block starts, so it shares that line:
+  // "Ten. Rest." Without this the count stopped at nine.
+  const ended = pos.done ? plan[plan.length - 1] : into === 0 ? plan[index - 1] : undefined;
+  const finalRep = frequency === "every" && ended?.reps ? `${repWord(ended.reps)} ` : "";
+  if (pos.done) return finalRep + COMMON_CUES.done;
+
   const next = plan[index + 1];
 
   // A count-in leads into work; a standalone rest timer also ends on "go".
@@ -151,7 +165,7 @@ export function cueAt(plan: Segment[], elapsed: number, frequency: CueFrequency)
   }
   if (into === 0 && segment.opening) {
     const isFew = frequency === "few" && segment.kind === "work";
-    return isFew ? null : segment.opening;
+    return isFew ? null : `${finalRep}${segment.opening}${finalRep && !/[.!?]$/.test(segment.opening) ? "." : ""}`;
   }
   if (segment.kind === "rest" && next?.last && next.reps && remaining === 7 && segment.seconds >= 15) {
     return COMMON_CUES.lastSet;
@@ -161,8 +175,8 @@ export function cueAt(plan: Segment[], elapsed: number, frequency: CueFrequency)
   if (segment.reps && segment.secondsPerRep) {
     if (into === 0 || into % segment.secondsPerRep !== 0) return null;
     const left = segment.reps - pos.repsDone;
-    if (left === 3 && segment.reps > 4) return "3 more reps, bhai";
-    return frequency === "every" ? String(pos.repsDone) : null;
+    if (left === 3 && segment.reps > 4) return "Three more reps, bhai!";
+    return frequency === "every" ? repWord(pos.repsDone) : null;
   }
   if (remaining === 10 && segment.seconds >= 20) return COMMON_CUES.tenLeft;
   return null;

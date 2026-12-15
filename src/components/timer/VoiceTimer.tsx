@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Pause, Play, RotateCcw, Settings2, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, Settings2, Volume2, X } from "lucide-react";
 import { useVoiceTimer } from "@/hooks/useVoiceTimer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -113,6 +113,7 @@ export function VoiceTimer({
   const { segment, remaining, repsDone, done } = position;
   const [settingsOpen, setSettingsOpen] = useState(full);
 
+
   const usesExercise = config.mode === "reps" || config.mode === "emom";
   const heading = usesExercise ? config.exercise : config.mode === "rest" ? "Rest timer" : "Interval";
   const status = !started
@@ -120,7 +121,7 @@ export function VoiceTimer({
     : done
       ? "Finished"
       : segment.reps
-        ? `${segment.label} · Rep ${repsDone} of ${segment.reps}`
+        ? `${segment.label} · Rep ${Math.min(repsDone + 1, segment.reps)} of ${segment.reps}`
         : segment.label;
   const filled = done ? 1 : 1 - remaining / segment.seconds;
   // Before starting, show the first real block rather than the get-ready seconds.
@@ -158,7 +159,7 @@ export function VoiceTimer({
     <Card
       as="section"
       aria-label="Voice timer"
-      className={cn("flex flex-col gap-5", settingsOpen && "hover:translate-none", className)}
+      className={cn("flex flex-col gap-5", full && "hover:translate-none", className)}
     >
       {full && modes}
       <div className="flex items-start justify-between gap-3">
@@ -187,8 +188,9 @@ export function VoiceTimer({
             style={{ width: `${started ? filled * 100 : 0}%` }}
           />
         </div>
-        <p aria-live="polite" className="mt-4 min-h-6 text-muted">
-          {timer.line ? `“${timer.line.replace(/\.$/, "")}.”` : "Press start. I'll do the counting."}
+        {/* The coach's words are heard, not shown: screen readers still get them. */}
+        <p aria-live="polite" className="sr-only">
+          {timer.line}
         </p>
       </div>
 
@@ -207,7 +209,7 @@ export function VoiceTimer({
             className="size-[52px] border-transparent bg-chip"
             aria-label="Timer settings"
             aria-expanded={settingsOpen}
-            onClick={() => setSettingsOpen((open) => !open)}
+            onClick={() => setSettingsOpen(true)}
           >
             <Settings2 aria-hidden />
           </Button>
@@ -215,9 +217,9 @@ export function VoiceTimer({
       </div>
 
       <VoiceNotice voice={voice} />
-      {settingsOpen && (
+      {full ? (
         <div className="space-y-4 border-t border-line pt-5">
-          {!full && modes}
+          <>
           <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
             {usesExercise && (
               <Field label="Exercise" className="col-span-2 sm:col-span-3">
@@ -258,8 +260,93 @@ export function VoiceTimer({
             </Field>
             <VolumeControl voice={voice} />
           </div>
+          </>
         </div>
+      ) : (
+        <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)}>
+          {modes}
+          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
+            {usesExercise && (
+              <Field label="Exercise" className="col-span-2 sm:col-span-3">
+                <Input
+                  key={config.exercise}
+                  defaultValue={config.exercise}
+                  maxLength={60}
+                  onBlur={(e) => {
+                    const exercise = e.target.value.trim();
+                    if (exercise && exercise !== config.exercise) timer.setConfig({ exercise });
+                  }}
+                />
+              </Field>
+            )}
+            {FIELDS[config.mode].map((field) => (
+              <NumberField
+                key={field.key}
+                label={field.label}
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                value={config[field.key]}
+                onCommit={(value) => timer.setConfig({ [field.key]: value })}
+              />
+            ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <VoicePicker voice={voice} />
+            <Field label="How much I talk">
+              <Select
+                value={timer.frequency}
+                onChange={(e) => timer.setFrequency(e.target.value as CueFrequency)}
+              >
+                <option value="every">Count every rep</option>
+                <option value="key">Important moments</option>
+                <option value="few">Only start and rest</option>
+              </Select>
+            </Field>
+            <VolumeControl voice={voice} />
+          </div>
+        </SettingsSheet>
       )}
     </Card>
+  );
+}
+
+/**
+ * Timer settings in a panel that slides in from the right, so opening them never changes the
+ * size of the timer card or moves the cards around it.
+ */
+function SettingsSheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="timer-settings-title"
+      onClose={onClose}
+      // A click on the dimmed backdrop lands on the dialog itself.
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="sheet"
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between gap-3 px-6 pt-6 sm:px-8 sm:pt-8">
+          <h2 id="timer-settings-title" className="text-2xl">Timer settings</h2>
+          <Button variant="ghost" size="icon" aria-label="Close settings" onClick={onClose} className="bg-chip">
+            <X aria-hidden />
+          </Button>
+        </div>
+        <div className="no-scrollbar flex-1 space-y-5 overflow-y-auto px-6 py-6 sm:px-8">{children}</div>
+        <div className="border-t border-line px-6 py-5 sm:px-8">
+          <Button className="w-full" onClick={onClose}>
+            Done
+          </Button>
+        </div>
+      </div>
+    </dialog>
   );
 }
