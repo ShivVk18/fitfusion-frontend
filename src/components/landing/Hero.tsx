@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDot, buttonVariants } from "@/components/ui/button";
 import { CountUp, SegmentedBar } from "@/components/ui/motion-primitives";
 import { DISHES } from "@/lib/food";
-import { Drift, HeroLines, RepCall, RestTimer, WordRise } from "@/components/landing/motion";
+import { HeroLines, RepCall, RestTimer, Rise, WordRise } from "@/components/landing/motion";
 import { cn } from "@/lib/utils";
 
 const PLATE = ["rajma", "rice", "curd"].map((id) => DISHES.find((d) => d.id === id)!);
@@ -10,9 +10,9 @@ const PLATE = ["rajma", "rice", "curd"].map((id) => DISHES.find((d) => d.id === 
 /** Cards sit side by side in a row on wide screens, and stack below 900px. */
 function HeroCard({ className, children, index }: { className?: string; children: React.ReactNode; index: number }) {
   return (
-    <Drift index={index} phase={index * 1.6} className={cn("w-full max-w-sm bento:max-w-none", className)}>
+    <Rise index={index} className={cn("w-full max-w-sm bento:max-w-none", className)}>
       <div className="card h-full bg-[var(--solid)] p-5 text-left sm:p-6">{children}</div>
-    </Drift>
+    </Rise>
   );
 }
 

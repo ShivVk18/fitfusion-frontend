@@ -7,19 +7,6 @@ import { cn } from "@/lib/utils";
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
-/** True from the `sm` breakpoint up. Drift and other ambient loops stay off on phones. */
-function useWideEnough() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const query = matchMedia("(width >= 641px)");
-    const update = () => setWide(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return wide;
-}
-
 /** Headline that rises in one word at a time. The full text is always in the DOM for SEO and screen readers. */
 export function WordRise({ lines, className }: { lines: string[]; className?: string }) {
   let n = 0;
@@ -46,9 +33,8 @@ export function WordRise({ lines, className }: { lines: string[]; className?: st
   );
 }
 
-/** Floats a hero card up and down on a slow loop. Each card gets its own phase. Off on phones. */
-export function Drift({ phase = 0, index = 0, children, className }: { phase?: number; index?: number; children: React.ReactNode; className?: string }) {
-  const wide = useWideEnough();
+/** Fades a hero card up into place once, on load. No looping motion after that. */
+export function Rise({ index = 0, children, className }: { index?: number; children: React.ReactNode; className?: string }) {
   return (
     <m.div
       initial={{ opacity: 0, y: 30 }}
@@ -56,13 +42,7 @@ export function Drift({ phase = 0, index = 0, children, className }: { phase?: n
       transition={{ duration: 1, delay: 0.5 + index * 0.08, ease: EASE }}
       className={className}
     >
-      <m.div
-        className="h-full"
-        animate={wide ? { y: [0, -12, 0] } : { y: 0 }}
-        transition={wide ? { duration: 8, repeat: Infinity, ease: "easeInOut", delay: phase } : { duration: 0.3 }}
-      >
-        {children}
-      </m.div>
+      {children}
     </m.div>
   );
 }

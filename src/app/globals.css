@@ -65,14 +65,6 @@
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
   /* The four layouts: phone up to 640, tablet to 900, laptop to 1180, desktop. */
-  --animate-drift: drift 8s ease-in-out infinite;
-
-  @keyframes drift {
-    50% {
-      transform: translateY(-12px);
-    }
-  }
-
   --breakpoint-sm: 641px;
   --breakpoint-bento: 901px;
   --breakpoint-wide: 1181px;
